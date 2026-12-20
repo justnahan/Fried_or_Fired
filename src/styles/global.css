@@ -1537,29 +1537,30 @@ button:disabled {
   flex: 1;
 }
 
-.is-desktop-only {
+.checkout-footer.is-desktop-only {
   display: none;
 }
 
-.is-mobile-only {
+.checkout-footer.is-mobile-only {
   display: flex;
 }
 
 @media (min-width: 840px) {
-  .is-desktop-only {
+  .checkout-footer.is-desktop-only {
     display: flex;
   }
 
-  .is-mobile-only {
+  .checkout-footer.is-mobile-only {
     display: none;
   }
 
   .desktop-two-col {
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
-    gap: 20px;
+    gap: 24px;
     align-items: start;
-    padding: 20px;
+    align-content: center;
+    padding: 24px;
   }
 
   .stall-hero-img {
@@ -1575,12 +1576,14 @@ button:disabled {
   }
 
   .order-workbench-main {
-    order: 1;
+    grid-column: 1;
+    grid-row: 1;
     min-width: 0;
   }
 
   .order-workbench-side {
-    order: 2;
+    grid-column: 2;
+    grid-row: 1;
     position: sticky;
     top: 0;
     background: #241c16;
