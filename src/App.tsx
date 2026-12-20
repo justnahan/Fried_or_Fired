@@ -172,7 +172,13 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleAskTopic = (topic: BossTopic) => {
+  const handleAskTopicAtCounter = (topic: BossTopic) => {
+    if (callsUsed >= scenario.askLimit || askedTopics.includes(topic)) return;
+    setCallsUsed((c) => c + 1);
+    setAskedTopics((prev) => [...prev, topic]);
+  };
+
+  const handleAskTopicFromPhone = (topic: BossTopic) => {
     if (callsUsed >= scenario.askLimit || askedTopics.includes(topic)) return;
     setCallsUsed((c) => c + 1);
     setAskedTopics((prev) => [...prev, topic]);
@@ -229,6 +235,10 @@ export const App: React.FC = () => {
       {screen === 'briefing' && (
         <BriefingScreen
           scenario={scenario}
+          callsUsed={callsUsed}
+          askedTopics={askedTopics}
+          effectiveTimeLimit={effectiveState.timeLimitMinutes}
+          onAskTopicAtCounter={handleAskTopicAtCounter}
           onStartOrder={() => setScreen('order')}
           onBack={() => setScreen('levels')}
         />
@@ -285,7 +295,7 @@ export const App: React.FC = () => {
         <CallModal
           callsRemaining={Math.max(0, scenario.askLimit - callsUsed)}
           askedTopics={askedTopics}
-          onAskTopic={handleAskTopic}
+          onAskTopic={handleAskTopicFromPhone}
           onClose={() => setShowCallModal(false)}
         />
       )}
