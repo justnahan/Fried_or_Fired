@@ -1,0 +1,702 @@
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-warm: #faf6ee;
+  --surface-muted: #f0ede7;
+  --ink: #1a1917;
+  --ink-secondary: #5c5852;
+  --ink-tertiary: #8a847b;
+  --border: #e6e2da;
+  --border-strong: #d0cabf;
+  --brand: #d13825;
+  --brand-soft: #fdf0ee;
+  --basil: #1f7a4c;
+  --basil-soft: #ebf6f0;
+  --amber: #b86a0b;
+  --amber-soft: #fef5e6;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(26, 25, 23, 0.06);
+  --shadow-float: 0 3px 10px rgba(26, 25, 23, 0.14);
+  --shadow-sheet: 0 -8px 28px rgba(26, 25, 23, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #e8e4dc;
+  color: var(--ink);
+  font-family:
+    'Noto Sans TC',
+    'PingFang TC',
+    'Heiti TC',
+    'Microsoft JhengHei',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 460px;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 28px rgba(26, 25, 23, 0.1);
+  overflow-x: clip;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2.5px solid var(--brand);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Top Navigation Bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.top-bar-title {
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+
+.nav-btn:active:not(:disabled) {
+  background: var(--border);
+}
+
+/* Buttons */
+.btn-primary {
+  min-height: 50px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.96rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  transition: transform 0.08s ease, opacity 0.15s ease;
+}
+
+.btn-primary.is-brand {
+  background: var(--brand);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn-secondary {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  transition: background-color 0.12s ease;
+}
+
+.btn-secondary:active:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+/* Clean Surface Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+
+/* Minimal Tag Pills */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tag-muted {
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+}
+
+.tag-red {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.tag-green {
+  background: var(--basil-soft);
+  color: var(--basil);
+}
+
+.tag-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+/* Screen Container */
+.screen-body {
+  padding: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Vertical 2-Column Coworker Grid (replaces horizontal scroll) */
+.coworker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.coworker-grid.is-grouped {
+  grid-template-columns: 1fr;
+}
+
+.coworker-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Uber Eats / foodpanda Order Header */
+.order-header {
+  position: sticky;
+  top: 0;
+  z-index: 24;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.order-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 6px;
+}
+
+.order-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 12px 8px;
+}
+
+.stat-chip {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.stat-chip.is-danger {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.stat-chip.is-good {
+  background: var(--basil-soft);
+  color: var(--basil);
+}
+
+.stat-label {
+  font-size: 0.68rem;
+  color: var(--ink-secondary);
+  font-weight: 600;
+}
+
+.stat-chip.is-danger .stat-label {
+  color: var(--brand);
+}
+
+.stat-value {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.order-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+
+.action-pill {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.action-pill.is-accent {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+/* Category Tabs (Uber Eats underline / pill strip) */
+.category-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+
+.category-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-pill {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cat-pill.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.cat-pill.is-cart {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.cat-pill.is-cart.is-active {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* Uber Eats / foodpanda Food List Row */
+.menu-list {
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.food-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.food-row.has-qty {
+  background: #fffcfa;
+}
+
+.food-row.is-soldout {
+  opacity: 0.48;
+}
+
+.food-row-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.food-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.food-desc {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.food-price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.food-price {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.food-meta {
+  font-size: 0.74rem;
+  color: var(--ink-tertiary);
+}
+
+.food-gift-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.gift-chip {
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px dashed var(--basil);
+  background: var(--basil-soft);
+  color: var(--basil);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Right-side thumbnail + floating Uber Eats stepper */
+.food-row-right {
+  position: relative;
+  width: 84px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.food-thumb {
+  width: 78px;
+  height: 78px;
+  border-radius: var(--radius-md);
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ue-add-btn {
+  position: absolute;
+  right: -2px;
+  bottom: -4px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
+  font-size: 1.35rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ue-add-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.ue-stepper {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  margin-top: -18px;
+  z-index: 2;
+}
+
+.ue-step-btn {
+  min-width: 34px;
+  min-height: 36px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ue-step-btn:active:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+.ue-step-val {
+  min-width: 22px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+/* Sticky Bottom Checkout Bar (Uber Eats / foodpanda style) */
+.checkout-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 25;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkout-bar-btn {
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.checkout-bar-btn.is-error {
+  background: var(--brand);
+}
+
+.checkout-count-pill {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+/* Alert Strip (only for critical alerts) */
+.alert-strip {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alert-strip.is-error {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.alert-strip.is-info {
+  background: var(--basil-soft);
+  color: var(--basil);
+}
+
+.alert-strip.is-warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+/* Modal / Bottom Sheet */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 25, 23, 0.5);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.14s ease-out;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 88dvh;
+  background: var(--bg);
+  border-radius: 18px 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sheet);
+  animation: slideUp 0.18s ease-out;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  border-radius: 18px 18px 0 0;
+}
+
+.modal-body {
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-footer {
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+}
+
+/* Score Progress Bars */
+.score-bar-track {
+  height: 8px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(18px);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
