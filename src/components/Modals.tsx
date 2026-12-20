@@ -251,51 +251,77 @@ export const CallModal: React.FC<CallModalProps> = ({
 /* ---------------- 3. Random Event Modal ---------------- */
 interface EventModalProps {
   event: GameEvent;
+  orderLines: OrderLine[];
   onChoose: (choiceId: string) => void;
 }
 
-export const EventModal: React.FC<EventModalProps> = ({ event, onChoose }) => (
-  <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={event.title}>
-    <div className="modal-sheet">
-      <div className="modal-header">
-        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>
-          突發狀況：{event.title}
-        </h2>
-      </div>
-      <div className="modal-body">
-        <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink)' }}>
-          {event.description}
-        </p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
-          {event.choices.map((choice) => (
-            <button
-              key={choice.id}
-              type="button"
-              className="card"
-              style={{
-                textAlign: 'left',
-                width: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 4,
-                borderColor: 'var(--border-strong)',
-              }}
-              onClick={() => onChoose(choice.id)}
-            >
-              <span style={{ fontWeight: 800, fontSize: '0.92rem' }}>{choice.label}</span>
-              <span style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
-                {choice.description}
-              </span>
-              <span className="tag tag-amber" style={{ alignSelf: 'flex-start', marginTop: 2 }}>
-                {choice.effectSummary}
-              </span>
-            </button>
-          ))}
+const SLOW_FRY_IDS = new Set([
+  'chicken_cutlet',
+  'chicken_drumstick',
+  'popcorn_large',
+  'set_party_share',
+]);
+
+export const EventModal: React.FC<EventModalProps> = ({
+  event,
+  orderLines,
+  onChoose,
+}) => {
+  const affectedSlowItems =
+    event.id === 'rain_delay'
+      ? orderLines
+          .filter((l) => l.quantity > 0 && SLOW_FRY_IDS.has(l.itemId))
+          .map((l) => `${MENU_BY_ID[l.itemId]?.name ?? l.itemId}×${l.quantity}`)
+      : [];
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={event.title}>
+      <div className="modal-sheet">
+        <div className="modal-header">
+          <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>
+            突發狀況：{event.title}
+          </h2>
+        </div>
+        <div className="modal-body">
+          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--ink)' }}>
+            {event.description}
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+            {event.choices.map((choice) => (
+              <button
+                key={choice.id}
+                type="button"
+                className="card"
+                style={{
+                  textAlign: 'left',
+                  width: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                  borderColor: 'var(--border-strong)',
+                }}
+                onClick={() => onChoose(choice.id)}
+              >
+                <span style={{ fontWeight: 800, fontSize: '0.92rem' }}>{choice.label}</span>
+                <span style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+                  {choice.description}
+                </span>
+                {choice.id === 'fast_fry_only' && affectedSlowItems.length > 0 && (
+                  <span className="tag tag-red" style={{ alignSelf: 'flex-start', whiteSpace: 'normal' }}>
+                    會移出已夾的：{affectedSlowItems.join('、')}（自動退回預算）
+                  </span>
+                )}
+                <span className="tag tag-amber" style={{ alignSelf: 'flex-start', marginTop: 2 }}>
+                  {choice.effectSummary}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* ---------------- 4. Pre-Submit Confirmation Modal ---------------- */
 interface ConfirmModalProps {
@@ -382,8 +408,12 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           {/* Itemized Receipt */}
           <section className="card">
             <h3 style={{ margin: '0 0 8px', fontSize: '0.88rem', fontWeight: 800 }}>
-              這籃打包明細（{activeLines.length} 項）
+              這籃打包明細（{uniqueItemCount} 種・共{' '}
+              {activeLines.reduce((s, l) => s + l.quantity, 0)} 份）
             </h3>
+            <p style={{ margin: '0 0 8px', fontSize: '0.74rem', color: 'var(--ink-tertiary)' }}>
+              預估油鍋炸時：{estimatedFryMinutes} / {effectiveTimeLimit} 分（同時可炸 3 份）
+            </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.84rem' }}>
               {activeLines.map((line, i) => {
                 const item = MENU_BY_ID[line.itemId];

@@ -29,13 +29,39 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
   const isRandom = scenario.levelNumber === 0;
   const activeLines = orderLines.filter((l) => l.quantity > 0);
 
+  const remainPct = Math.round(result.metrics.budgetRemainingRatio * 100);
+
   const breakdownRows = [
-    { label: '平均滿意度', value: result.averageSatisfaction, max: 400, color: 'var(--basil)' },
-    { label: '最低滿意度', value: result.minSatisfaction, max: 200, color: 'var(--basil)' },
-    { label: '公平性', value: result.fairness, max: 150, color: 'var(--amber)' },
-    { label: '預算使用', value: result.budgetUse, max: 100, color: 'var(--amber)' },
-    { label: '浪費控制', value: result.waste, max: 80, color: '#4A6FA5' },
-    { label: '種類多樣性', value: result.variety, max: 70, color: '#7D5BA6' },
+    { label: '平均滿意度', hint: '全體加權平均', value: result.averageSatisfaction, max: 400, color: 'var(--basil)' },
+    { label: '最低滿意度', hint: '照顧最不滿的人', value: result.minSatisfaction, max: 200, color: 'var(--basil)' },
+    {
+      label: '公平性',
+      hint: `主食 ${result.metrics.mainCount}/${result.metrics.peopleCount} ＋ 獨立／分食均勻`,
+      value: result.fairness,
+      max: 150,
+      color: 'var(--amber)',
+    },
+    {
+      label: '預算使用',
+      hint: `剩餘 ${remainPct}%（0–6% 滿分，越接近越好）`,
+      value: result.budgetUse,
+      max: 100,
+      color: 'var(--amber)',
+    },
+    {
+      label: '浪費控制',
+      hint: result.metrics.wasteUnits === 0 ? '零浪費' : `超出食量／剩餘 ${result.metrics.wasteUnits} 份`,
+      value: result.waste,
+      max: 80,
+      color: '#4A6FA5',
+    },
+    {
+      label: '種類多樣性',
+      hint: `共 ${result.metrics.uniqueItemCount} 種（5 種以上滿分）`,
+      value: result.variety,
+      max: 70,
+      color: '#7D5BA6',
+    },
   ];
 
   return (
@@ -101,9 +127,14 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
               const pct = Math.max(0, Math.min(100, (row.value / row.max) * 100));
               return (
                 <div key={row.label}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: 700, marginBottom: 3 }}>
-                    <span>{row.label}</span>
-                    <span className="num">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: '0.8rem', fontWeight: 700, marginBottom: 3, gap: 6 }}>
+                    <span>
+                      {row.label}
+                      <span style={{ fontSize: '0.7rem', color: 'var(--ink-tertiary)', fontWeight: 500, marginLeft: 5 }}>
+                        {row.hint}
+                      </span>
+                    </span>
+                    <span className="num" style={{ flexShrink: 0 }}>
                       {row.value} / {row.max}
                     </span>
                   </div>
@@ -134,7 +165,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
                 )}
                 {result.metrics.overTime && (
                   <div style={{ color: 'var(--brand)' }}>
-                    超時扣分（預估 {result.metrics.estimatedFryMinutes} 分鐘）
+                    超時扣分：預估 {result.metrics.estimatedFryMinutes} 分鐘（每超時 1 分鐘扣 {GAME_CONFIG.overtimePenaltyPerMinute} 分）
                   </div>
                 )}
               </div>

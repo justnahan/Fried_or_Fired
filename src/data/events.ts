@@ -97,14 +97,15 @@ export const GAME_EVENTS: Record<string, GameEvent> = {
       {
         id: 'fast_fry_only',
         label: '只炸 5 分鐘內快炸品項',
-        description: '暫停雞排、雞腿與大份品項，換取原定出餐時間不縮水。',
-        effectSummary: '6 分鐘以上品項停售 ｜ 出餐時間不減',
+        description:
+          '暫停 6 分鐘以上品項（雞排、雞腿、大份鹹酥雞、派對拼盤），炸籃內已選的這幾項會移出並退回預算，其餘品項保留。',
+        effectSummary: '移出並停售 4 種慢炸品項（退回預算）｜ 時間不減',
       },
       {
         id: 'rush_order',
         label: '照常供應，加快手腳',
-        description: '所有品項都照賣，但可用出餐時間少 4 分鐘。',
-        effectSummary: '出餐時間 -4 分鐘 ｜ 全品項照常供應',
+        description: '炸籃內容與全菜單皆保留不動，但可用出餐時間少 4 分鐘（超時每分鐘扣 15 分）。',
+        effectSummary: '出餐時間 -4 分鐘 ｜ 炸籃與全品項保留',
       },
     ],
   },

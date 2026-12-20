@@ -60,9 +60,9 @@ export const GAME_CONFIG = {
     maxProfitPenalty: 60,
   },
 
-  /** Time overrun penalty (soft pressure, never instant-fail) */
-  overtimePenaltyPerMinute: 4,
-  maxOvertimePenalty: 40,
+  /** Time overrun penalty (meaningful trade-off for rain/call time management) */
+  overtimePenaltyPerMinute: 15,
+  maxOvertimePenalty: 90,
 
   /** Tag labels in Traditional Chinese */
   tagLabels: {

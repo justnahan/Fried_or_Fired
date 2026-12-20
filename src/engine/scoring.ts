@@ -349,12 +349,18 @@ export function evaluateOrder(input: EvaluationInput): ScoreBreakdown {
   }
 
   // Assign meat/seafood mains to non-vegetarians needing mains
-  // Prioritize individual mains first so latecomers/anti-scramble get them
+  // Prioritize individual mains first, and match heavy mains to large appetites & light mains to small appetites
   const mainUnitsSorted = units
     .filter((u) => !u.assigned && u.isMeatMain)
-    .sort((a, b) => Number(b.isIndividual) - Number(a.isIndividual));
+    .sort((a, b) => {
+      if (Number(b.isIndividual) !== Number(a.isIndividual)) {
+        return Number(b.isIndividual) - Number(a.isIndividual);
+      }
+      return b.satiety - a.satiety;
+    });
 
   for (const unit of mainUnitsSorted) {
+    const isHeavyMain = unit.satiety >= 30;
     const candidates = buckets
       .filter(
         (b) =>
@@ -363,6 +369,23 @@ export function evaluateOrder(input: EvaluationInput): ScoreBreakdown {
           isEdibleFor(b.coworker, unit.item)
       )
       .sort((a, b) => {
+        // Match appetite to main weight: heavy mains -> large first, small last; light mains -> small first
+        const appetiteRank = (app: 'small' | 'medium' | 'large') =>
+          isHeavyMain
+            ? app === 'large'
+              ? 3
+              : app === 'medium'
+                ? 2
+                : 1
+            : app === 'small'
+              ? 3
+              : app === 'medium'
+                ? 2
+                : 1;
+        const aApp = appetiteRank(a.coworker.appetite);
+        const bApp = appetiteRank(b.coworker.appetite);
+        if (aApp !== bApp) return bApp - aApp;
+
         // Priority: needs individual portion (latecomer/anti-scramble) when unit is individual
         if (unit.isIndividual) {
           const aNeedInd =
@@ -412,9 +435,20 @@ export function evaluateOrder(input: EvaluationInput): ScoreBreakdown {
     }
   }
 
-  // 4. Pass 2: Distribute remaining edible portions prioritizing liked tags & hunger
-  const remainingUnits = units.filter((u) => !u.assigned);
+  // 4. Pass 2: Distribute remaining edible portions
+  // Sweet & drink specialties prioritize sweet_tooth / lovers FIRST so they never miss out on grass jelly / tea
+  const remainingUnits = units
+    .filter((u) => !u.assigned)
+    .sort((a, b) => {
+      const aSpec = a.item.tags.includes('sweet') || a.item.tags.includes('drink') ? 1 : 0;
+      const bSpec = b.item.tags.includes('sweet') || b.item.tags.includes('drink') ? 1 : 0;
+      return bSpec - aSpec;
+    });
+
   for (const unit of remainingUnits) {
+    const isSweetOrDrink =
+      unit.item.tags.includes('sweet') || unit.item.tags.includes('drink');
+
     const candidates = buckets
       .filter(
         (b) =>
@@ -435,12 +469,19 @@ export function evaluateOrder(input: EvaluationInput): ScoreBreakdown {
           ? 1
           : 0;
 
-        // If someone still hasn't hit minimum satiety, prioritize feeding them
+        // For sweet/drink items, sweet_tooth gets top priority, then anyone else who likes sweet/drink!
+        if (isSweetOrDrink) {
+          const aSweet = a.coworker.archetype === 'sweet_tooth' ? 1 : 0;
+          const bSweet = b.coworker.archetype === 'sweet_tooth' ? 1 : 0;
+          if (aSweet !== bSweet) return bSweet - aSweet;
+          if (aLike !== bLike) return bLike - aLike;
+        }
+
+        // Otherwise if someone still hasn't hit minimum satiety, prioritize feeding them
         const aUnderMin = a.satietyReceived < a.targetMin ? 1 : 0;
         const bUnderMin = b.satietyReceived < b.targetMin ? 1 : 0;
         if (aUnderMin !== bUnderMin) return bUnderMin - aUnderMin;
 
-        // Give liked items to people who like them if they haven't gotten a liked item yet
         if (aLike !== bLike) return bLike - aLike;
 
         // Otherwise lowest fill ratio relative to ideal
@@ -491,19 +532,28 @@ export function evaluateOrder(input: EvaluationInput): ScoreBreakdown {
     }
   }
 
+  // Also count per-coworker over-stuffing (> 1.15x targetMax) into wasteUnits so reactions and Waste score stay 100% consistent!
+  for (const b of buckets) {
+    if (b.satietyReceived > b.targetMax * 1.15) {
+      const excessSatiety = b.satietyReceived - b.targetMax * 1.15;
+      wasteUnits += Math.max(1, Math.round(excessSatiety / 14));
+    }
+  }
+
   // 6. Compute global order metrics
   const budgetRemaining = effective.budget - customerTotal;
   const budgetRemainingRatio =
     effective.budget > 0 ? budgetRemaining / effective.budget : 0;
   const uniqueItemCount = activeItemIds.size;
 
-  // Count how many shared (non-individual) items have very low servings relative to people
+  // Count how many shared popular items have genuinely scarce servings (fewer than 25% of people)
   let scarceSharedItemCount = 0;
   for (const [itemId, qty] of itemQuantityMap.entries()) {
     const item = MENU_BY_ID[itemId];
     if (!item) continue;
     const itemServings = item.servings * qty;
-    if (!item.isIndividual && itemServings < Math.min(effective.people, 4) && qty === 1) {
+    const isPopularShared = !item.isIndividual && (item.tags.includes('main') || item.tags.includes('classic'));
+    if (isPopularShared && qty === 1 && itemServings < Math.ceil(effective.people * 0.25)) {
       scarceSharedItemCount += 1;
     }
   }
@@ -654,24 +704,24 @@ export function evaluateOrder(input: EvaluationInput): ScoreBreakdown {
   // Fairness (0-150): 90 pts from main coverage + 60 pts from shareability & non-scramble
   const mainFairnessPts = 90 * mainCoverageRatio;
   const individualRatio = Math.min(1, totalIndividualUnits / Math.max(1, effective.people * 0.6));
-  const scramblePenalty = Math.min(30, scarceSharedItemCount * 9);
+  const scramblePenalty = Math.min(24, scarceSharedItemCount * 6);
   const shareFairnessPts = Math.max(0, 60 * (0.5 + 0.5 * individualRatio) - scramblePenalty);
   const fairnessPts = Math.round(
     Math.min(GAME_CONFIG.totalWeights.fairness, mainFairnessPts + shareFairnessPts)
   );
 
-  // Budget Use (0-100)
+  // Budget Use (0-100): smooth curve — 0~6% remaining = 100, tapers smoothly to 80 at 15%, 60 at 25%, drops faster above 25%
   let budgetUsePts = 0;
   if (budgetRemaining < 0) {
     budgetUsePts = 0;
-  } else if (budgetRemainingRatio <= 0.05) {
+  } else if (budgetRemainingRatio <= 0.06) {
     budgetUsePts = 100;
   } else if (budgetRemainingRatio <= 0.15) {
-    budgetUsePts = 86;
+    budgetUsePts = Math.round(100 - ((budgetRemainingRatio - 0.06) / 0.09) * 20);
   } else if (budgetRemainingRatio <= 0.25) {
-    budgetUsePts = 62;
+    budgetUsePts = Math.round(80 - ((budgetRemainingRatio - 0.15) / 0.1) * 20);
   } else {
-    budgetUsePts = Math.max(0, Math.round(45 - (budgetRemainingRatio - 0.25) * 140));
+    budgetUsePts = Math.max(0, Math.round(60 - (budgetRemainingRatio - 0.25) * 180));
   }
 
   // Waste Control (0-80)

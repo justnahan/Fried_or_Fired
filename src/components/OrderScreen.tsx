@@ -184,16 +184,18 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
           <div className={`gpgp-meter ${isOverBudget ? 'is-danger' : ''}`}>
             <span>{isOverBudget ? '超支' : '剩餘'}</span>
             <strong className="num">
-              {isOverBudget ? `-$${Math.abs(budgetRemaining)}` : `$${budgetRemaining}`}
+              {isOverBudget
+                ? `-$${Math.abs(budgetRemaining)}`
+                : `$${budgetRemaining} (${Math.round((budgetRemaining / Math.max(1, effectiveBudget)) * 100)}%)`}
             </strong>
           </div>
-          <div className="gpgp-meter">
+          <div className="gpgp-meter" title="葷食主食＋素食主食（百頁／豆干／杏鮑菇）覆蓋人數">
             <span>主食</span>
             <strong className="num">
               {mainCount}/{effectivePeople}
             </strong>
           </div>
-          <div className={`gpgp-meter ${overTime ? 'is-danger' : ''}`}>
+          <div className={`gpgp-meter ${overTime ? 'is-danger' : ''}`} title="油鍋同時可炸 3 份">
             <span>炸時</span>
             <strong className="num">
               {estimatedFryMinutes}/{effectiveTimeLimit}分
@@ -346,7 +348,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
             <span style={{ width: '100%', textAlign: 'center' }}>直接點鐵盤把食材夾進炸籃</span>
           ) : (
             <>
-              <span className="checkout-count-pill num">{totalItemCount}</span>
+              <span className="checkout-count-pill num">{totalItemCount} 份</span>
               <span>起鍋打包出餐</span>
               <span className="num">${customerTotal}</span>
             </>
@@ -446,13 +448,23 @@ const CompactSteelBin: React.FC<CompactSteelBinProps> = ({
         {!soldOut && item.tags.includes('seafood') && paidQty === 0 && (
           <span className="steel-bin-flag">海鮮</span>
         )}
+        {!soldOut && item.vegetarianMain && paidQty === 0 && (
+          <span
+            className="steel-bin-flag"
+            style={{ background: 'rgba(31, 122, 76, 0.92)' }}
+          >
+            素主食
+          </span>
+        )}
         {!soldOut && stockLeft <= 4 && paidQty === 0 && (
           <span className="steel-bin-lowstock num">剩{stockLeft}</span>
         )}
 
         <div className="steel-bin-label">
           <span className="steel-bin-name">{item.name}</span>
-          <span className="steel-bin-price num">${item.price}</span>
+          <span className="steel-bin-price num">
+            ${item.price}・{item.fryMinutes}分
+          </span>
         </div>
       </button>
     </article>

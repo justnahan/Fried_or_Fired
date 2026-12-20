@@ -312,3 +312,67 @@ describe('All 6 Fixed Levels Balance & Winnability', () => {
     expect(res.stars).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('Playtest Regression Fixes', () => {
+  const level1 = FIXED_SCENARIOS[0]; // 6 people: classic_fan, meat_lover, small_appetite, big_eater, sweet_tooth, explorer
+
+  it('gives sweet_tooth the grass_jelly and matches heavy mains to big_eater & light mains to small_appetite', () => {
+    const res = evaluateOrder({
+      scenario: level1,
+      callsUsed: 0,
+      orderLines: [
+        { itemId: 'chicken_cutlet', quantity: 1 }, // heavy main (34) -> big_eater
+        { itemId: 'popcorn_small', quantity: 5 }, // light mains (24)
+        { itemId: 'grass_jelly', quantity: 1 }, // sweet -> sweet_tooth
+        { itemId: 'tempura', quantity: 2 },
+        { itemId: 'fries', quantity: 2 },
+        { itemId: 'green_beans', quantity: 2 },
+      ],
+    });
+    const sweetTooth = res.coworkerResults.find((r) => r.archetypeLabel === '甜食控');
+    const bigEater = res.coworkerResults.find((r) => r.archetypeLabel === '大食量');
+    const smallAppetite = res.coworkerResults.find((r) => r.archetypeLabel === '小鳥胃');
+
+    expect(sweetTooth?.assignedItems.some((i) => i.itemId === 'grass_jelly')).toBe(true);
+    expect(bigEater?.assignedItems.some((i) => i.itemId === 'chicken_cutlet')).toBe(true);
+    expect(smallAppetite?.assignedItems.some((i) => i.itemId === 'chicken_cutlet')).toBe(false);
+  });
+
+  it('never reports 80/80 waste when coworkers complain about over-stuffing', () => {
+    const overstuffed = evaluateOrder({
+      scenario: level1,
+      callsUsed: 0,
+      orderLines: [
+        { itemId: 'chicken_cutlet', quantity: 6 },
+        { itemId: 'rice_blood', quantity: 10 },
+        { itemId: 'fries', quantity: 6 },
+      ],
+    });
+    const anyOverstuffedComplaint = overstuffed.coworkerResults.some((r) =>
+      r.reaction.includes('浪費')
+    );
+    if (anyOverstuffedComplaint) {
+      expect(overstuffed.metrics.wasteUnits).toBeGreaterThan(0);
+      expect(overstuffed.waste).toBeLessThan(80);
+    }
+  });
+
+  it('uses a smooth budget curve and allows fairness to reach 145+/150', () => {
+    // 6 people, $1050 budget. Spend $995 (5.2% remaining -> 100/100) vs $970 (7.6% remaining -> ~96/100)
+    const r5pct = evaluateOrder({
+      scenario: level1,
+      callsUsed: 0,
+      orderLines: [
+        { itemId: 'popcorn_small', quantity: 4 }, // 260
+        { itemId: 'chicken_cutlet', quantity: 2 }, // 170
+        { itemId: 'tempura', quantity: 3 }, // 120
+        { itemId: 'fries', quantity: 3 }, // 135
+        { itemId: 'plum_sweet_potato', quantity: 3 }, // 150
+        { itemId: 'green_beans', quantity: 2 }, // 90
+        { itemId: 'winter_melon_tea', quantity: 2 }, // 70 -> total 995 (5.2% left)
+      ],
+    });
+    expect(r5pct.budgetUse).toBe(100);
+    expect(r5pct.fairness).toBeGreaterThanOrEqual(145);
+  });
+});

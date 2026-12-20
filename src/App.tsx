@@ -305,6 +305,7 @@ export const App: React.FC = () => {
       {activeEventId && GAME_EVENTS[activeEventId] && (
         <EventModal
           event={GAME_EVENTS[activeEventId]}
+          orderLines={orderLines}
           onChoose={handleChooseEvent}
         />
       )}
