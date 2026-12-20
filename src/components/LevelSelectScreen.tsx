@@ -9,6 +9,7 @@ interface LevelSelectScreenProps {
   progress: SavedProgress;
   onSelectScenario: (scenario: Scenario) => void;
   onStartRandomWithSeed: (seed: string) => void;
+  onUnlockAll: () => void;
   onBack: () => void;
 }
 
@@ -16,9 +17,13 @@ export const LevelSelectScreen: React.FC<LevelSelectScreenProps> = ({
   progress,
   onSelectScenario,
   onStartRandomWithSeed,
+  onUnlockAll,
   onBack,
 }) => {
   const [seedInput, setSeedInput] = useState(() => generateRandomSeed());
+  const allUnlocked = FIXED_SCENARIOS.every((s) =>
+    isLevelUnlocked(s.levelNumber, progress)
+  );
 
   return (
     <>
@@ -26,8 +31,19 @@ export const LevelSelectScreen: React.FC<LevelSelectScreenProps> = ({
         <button type="button" className="nav-btn" onClick={onBack} aria-label="返回首頁">
           ← 返回
         </button>
-        <h1 className="top-bar-title">選擇關卡</h1>
-        <div style={{ width: 56 }} aria-hidden="true" />
+        <h1 className="top-bar-title">選擇關卡（6 關）</h1>
+        {!allUnlocked ? (
+          <button
+            type="button"
+            className="nav-btn"
+            style={{ fontSize: '0.76rem', color: 'var(--brand)' }}
+            onClick={onUnlockAll}
+          >
+            全部解鎖
+          </button>
+        ) : (
+          <div style={{ width: 56 }} aria-hidden="true" />
+        )}
       </header>
 
       <main className="screen-body">

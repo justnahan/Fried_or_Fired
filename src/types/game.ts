@@ -106,6 +106,7 @@ export interface Scenario {
   levelNumber: number; // 1-6 for fixed levels, 0 for random
   title: string;
   subtitle: string;
+  contactName?: string;
   role: 'boss';
   people: number;
   budget: number;
@@ -189,4 +190,5 @@ export interface SavedProgress {
   randomBestScore: number;
   randomGamesPlayed: number;
   lastPlayedScenarioId?: string;
+  allLevelsUnlocked?: boolean;
 }

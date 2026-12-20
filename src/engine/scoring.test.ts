@@ -220,3 +220,95 @@ describe('Pure Scoring Engine & Balance', () => {
     expect(res.stars).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('All 6 Fixed Levels Balance & Winnability', () => {
+  it('Level 2 (有人不吃辣, 8人/$1320) reaches 2+ stars without triggering restrictions', () => {
+    const level2 = FIXED_SCENARIOS[1];
+    // Avoid spicy & seafood; 8 mains + sides within $1320
+    const res = evaluateOrder({
+      scenario: level2,
+      callsUsed: 1,
+      orderLines: [
+        { itemId: 'popcorn_small', quantity: 5 }, // $325
+        { itemId: 'chicken_cutlet', quantity: 3 }, // $255 -> 8 mains ($580)
+        { itemId: 'tempura', quantity: 4 }, // $160
+        { itemId: 'fries', quantity: 3 }, // $135
+        { itemId: 'plum_sweet_potato', quantity: 3 }, // $150
+        { itemId: 'green_beans', quantity: 3 }, // $135
+        { itemId: 'winter_melon_tea', quantity: 3 }, // $105 -> total $1265
+      ],
+    });
+    expect(res.metrics.customerTotal).toBeLessThanOrEqual(level2.budget);
+    expect(res.restrictionPenalty).toBe(0);
+    expect(res.stars).toBeGreaterThanOrEqual(2);
+  });
+
+  it('Level 3 (肉食派與素食者同桌, 10人/$1650) reaches 2+ stars with balanced meat + veg mains', () => {
+    const level3 = FIXED_SCENARIOS[2];
+    // 2 vegetarians + 8 meat eaters; avoid seafood for雅婷
+    const res = evaluateOrder({
+      scenario: level3,
+      callsUsed: 1,
+      orderLines: [
+        { itemId: 'popcorn_small', quantity: 5 }, // $325
+        { itemId: 'chicken_cutlet', quantity: 3 }, // $255 -> 8 meat mains
+        { itemId: 'baiye_tofu', quantity: 3 }, // $135 -> veg main
+        { itemId: 'king_oyster', quantity: 3 }, // $165 -> veg main
+        { itemId: 'tempura', quantity: 4 }, // $160
+        { itemId: 'fries', quantity: 4 }, // $180
+        { itemId: 'plum_sweet_potato', quantity: 4 }, // $200
+        { itemId: 'green_beans', quantity: 4 }, // $180 -> total $1600
+      ],
+    });
+    expect(res.metrics.customerTotal).toBeLessThanOrEqual(level3.budget);
+    expect(res.restrictionPenalty).toBe(0);
+    expect(res.stars).toBeGreaterThanOrEqual(2);
+  });
+
+  it('Level 4 (庫存不夠了, 10人/$1600) respects stockOverrides and reaches 2+ stars', () => {
+    const level4 = FIXED_SCENARIOS[3];
+    // Stock caps: popcorn_small:3, popcorn_large:1, chicken_cutlet:2, chicken_drumstick:2, set_classic_solo:3
+    // Use wings + capped mains + veg mains + gift green beans
+    const res = evaluateOrder({
+      scenario: level4,
+      callsUsed: 1,
+      orderLines: [
+        { itemId: 'popcorn_small', quantity: 3 }, // $195
+        { itemId: 'chicken_cutlet', quantity: 2 }, // $170
+        { itemId: 'chicken_wings', quantity: 4 }, // $280 -> 9 meat mains
+        { itemId: 'baiye_tofu', quantity: 3 }, // $135 -> 1 veg main + sides
+        { itemId: 'king_oyster', quantity: 2 }, // $110
+        { itemId: 'tempura', quantity: 4 }, // $160
+        { itemId: 'fries', quantity: 4 }, // $180
+        { itemId: 'plum_sweet_potato', quantity: 4 }, // $200
+        { itemId: 'winter_melon_tea', quantity: 4 }, // $140 -> total $1570
+        { itemId: 'green_beans', quantity: 2, gifted: true }, // gift cost $54
+      ],
+    });
+    expect(res.metrics.customerTotal).toBeLessThanOrEqual(level4.budget);
+    expect(res.restrictionPenalty).toBe(0);
+    expect(res.stars).toBeGreaterThanOrEqual(2);
+  });
+
+  it('Level 5 (客人預算砍半, 12人/$1480) reaches 2+ stars under tight budget', () => {
+    const level5 = FIXED_SCENARIOS[4];
+    // 12 people (1 veg, 1 no_spicy, 1 seafood_allergy) within $1480
+    const res = evaluateOrder({
+      scenario: level5,
+      callsUsed: 1,
+      orderLines: [
+        { itemId: 'popcorn_small', quantity: 7 }, // $455
+        { itemId: 'popcorn_large', quantity: 2 }, // $240 -> 11 meat mains ($695)
+        { itemId: 'baiye_tofu', quantity: 3 }, // $135 -> veg main + sides
+        { itemId: 'rice_blood', quantity: 5 }, // $150
+        { itemId: 'tempura', quantity: 4 }, // $160
+        { itemId: 'fries', quantity: 4 }, // $180
+        { itemId: 'plum_sweet_potato', quantity: 3 }, // $150 -> total $1470
+        { itemId: 'green_beans', quantity: 2, gifted: true }, // gift cost $54
+      ],
+    });
+    expect(res.metrics.customerTotal).toBeLessThanOrEqual(level5.budget);
+    expect(res.restrictionPenalty).toBe(0);
+    expect(res.stars).toBeGreaterThanOrEqual(2);
+  });
+});

@@ -99,7 +99,9 @@ export const BriefingScreen: React.FC<BriefingScreenProps> = ({
                 size={76}
                 mood={customerMood}
               />
-              <span className="counter-nameplate">訂餐窗口</span>
+              <span className="counter-nameplate">
+                {scenario.contactName ?? '訂餐窗口'}
+              </span>
             </div>
           </div>
         </section>

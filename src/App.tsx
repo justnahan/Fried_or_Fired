@@ -11,6 +11,7 @@ import {
   isLevelUnlocked,
   loadProgress,
   saveScenarioResult,
+  unlockAllLevels,
 } from './utils/storage';
 import { generateRandomSeed } from './utils/rng';
 import type {
@@ -228,6 +229,7 @@ export const App: React.FC = () => {
           progress={progress}
           onSelectScenario={startScenario}
           onStartRandomWithSeed={(seed) => handleStartRandom(seed)}
+          onUnlockAll={() => setProgress(unlockAllLevels())}
           onBack={() => setScreen('home')}
         />
       )}

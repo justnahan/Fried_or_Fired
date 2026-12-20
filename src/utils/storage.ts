@@ -18,6 +18,7 @@ export function loadProgress(): SavedProgress {
       randomBestScore: parsed.randomBestScore ?? 0,
       randomGamesPlayed: parsed.randomGamesPlayed ?? 0,
       lastPlayedScenarioId: parsed.lastPlayedScenarioId,
+      allLevelsUnlocked: Boolean(parsed.allLevelsUnlocked),
     };
   } catch {
     return { ...DEFAULT_PROGRESS, levels: {} };
@@ -52,8 +53,19 @@ export function saveScenarioResult(
   return current;
 }
 
+export function unlockAllLevels(): SavedProgress {
+  const current = loadProgress();
+  current.allLevelsUnlocked = true;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return current;
+}
+
 export function isLevelUnlocked(levelNumber: number, progress: SavedProgress): boolean {
-  if (levelNumber <= 1) return true;
+  if (levelNumber <= 1 || progress.allLevelsUnlocked) return true;
   const prevId = `level-${levelNumber - 1}`;
   return Boolean(progress.levels[prevId]?.completed);
 }
