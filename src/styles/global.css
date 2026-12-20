@@ -1001,6 +1001,11 @@ button:disabled {
   font-size: 0.7rem;
   color: var(--ink-secondary);
   padding: 0 2px;
+  min-height: 18px;
+}
+
+.steel-tray.has-qty .steel-tray-meta-row {
+  padding: 0 26px;
 }
 
 .steel-tray-name {
