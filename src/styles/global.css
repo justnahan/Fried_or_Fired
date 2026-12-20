@@ -32,7 +32,9 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #e8e4dc;
+  background-color: #2b221b;
+  background-image: radial-gradient(rgba(242, 184, 75, 0.08) 1px, transparent 0);
+  background-size: 20px 20px;
   color: var(--ink);
   font-family:
     'Noto Sans TC',
@@ -55,14 +57,24 @@ body {
 
 .app-shell {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   min-height: 100dvh;
   background-color: var(--bg);
   display: flex;
   flex-direction: column;
   position: relative;
-  box-shadow: 0 0 28px rgba(26, 25, 23, 0.1);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.35);
   overflow-x: clip;
+}
+
+@media (min-width: 840px) {
+  .app-shell {
+    max-width: 1020px;
+    margin: 18px auto;
+    min-height: calc(100dvh - 36px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 240, 210, 0.18);
+  }
 }
 
 button {
@@ -132,12 +144,12 @@ button:disabled {
   background: var(--border);
 }
 
-/* Buttons */
+/* Unified Brand Primary Button (always chili red across the entire app) */
 .btn-primary {
   min-height: 50px;
   padding: 12px 18px;
   border-radius: var(--radius-md);
-  background: var(--ink);
+  background: var(--brand);
   color: #fff;
   font-size: 0.96rem;
   font-weight: 800;
@@ -146,6 +158,7 @@ button:disabled {
   justify-content: center;
   gap: 8px;
   width: 100%;
+  box-shadow: 0 2px 0 #962213;
   transition: transform 0.08s ease, opacity 0.15s ease;
 }
 
@@ -1355,15 +1368,22 @@ button:disabled {
 .steel-bin-tap {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1.04;
-  border-radius: 7px;
+  aspect-ratio: 1 / 0.92;
+  border-radius: 7px 7px 0 0;
   overflow: hidden;
   display: block;
+  background: linear-gradient(120deg, #4b433b 25%, #5e5449 50%, #4b433b 75%);
+  background-size: 200% 100%;
+  animation: shimmerTray 1.4s infinite linear;
+}
+
+.steel-bin-tap.is-loaded {
+  animation: none;
   background: #2b2520;
 }
 
 .steel-bin-tap:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
 .steel-bin-img {
@@ -1371,6 +1391,231 @@ button:disabled {
   height: 100%;
   object-fit: cover;
   display: block;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.steel-bin-img.is-loaded {
+  opacity: 1;
+}
+
+.steel-bin-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 0 0 7px 7px;
+  overflow: hidden;
+  background: #2a231d;
+}
+
+.steel-bin-add-bar {
+  width: 100%;
+  min-height: 36px;
+  background: #332a22;
+  color: #ffe3a8;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.steel-bin-add-bar:active:not(:disabled) {
+  background: #473a2e;
+}
+
+.steel-bin-stepper {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  min-height: 36px;
+  background: var(--brand);
+  color: #fff;
+}
+
+.steel-bin-step-btn {
+  height: 36px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.steel-bin-step-btn:active:not(:disabled) {
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.steel-bin-step-val {
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 900;
+}
+
+/* Bottom clearance so sticky footer never covers content */
+.has-sticky-footer {
+  padding-bottom: 24px;
+}
+
+.gpgp-counter {
+  background: linear-gradient(180deg, #4b4744 0%, #34312e 100%);
+  padding: 10px 8px 24px;
+  flex: 1;
+}
+
+/* Meter sub-target micro-hint */
+.gpgp-meter-col {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.gpgp-meter-col.is-danger {
+  background: rgba(209, 56, 37, 0.38);
+  color: #ffd1c9;
+}
+
+.gpgp-meter-col.is-good {
+  background: rgba(31, 122, 76, 0.36);
+  color: #c8f5dc;
+}
+
+.gpgp-meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.74rem;
+}
+
+.gpgp-meter-hint {
+  font-size: 0.62rem;
+  opacity: 0.75;
+}
+
+/* Paper-slip themed modal sheet */
+.modal-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  background: #faf4e6;
+  border-top: 3px solid var(--brand);
+  border-radius: 18px 18px 0 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sheet);
+  animation: slideUp 0.18s ease-out;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #fffdf7;
+  border-bottom: 1.5px dashed var(--border-strong);
+  border-radius: 15px 15px 0 0;
+}
+
+/* Responsive Desktop 2-Column Layouts (>= 840px) */
+.desktop-two-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.order-workbench {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.is-desktop-only {
+  display: none;
+}
+
+.is-mobile-only {
+  display: flex;
+}
+
+@media (min-width: 840px) {
+  .is-desktop-only {
+    display: flex;
+  }
+
+  .is-mobile-only {
+    display: none;
+  }
+
+  .desktop-two-col {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    align-items: start;
+    padding: 20px;
+  }
+
+  .stall-hero-img {
+    height: 300px;
+  }
+
+  .order-workbench {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    align-items: start;
+    flex: 1;
+    background: #34312e;
+  }
+
+  .order-workbench-main {
+    order: 1;
+    min-width: 0;
+  }
+
+  .order-workbench-side {
+    order: 2;
+    position: sticky;
+    top: 0;
+    background: #241c16;
+    min-height: calc(100dvh - 38px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-left: 2px solid #16100c;
+  }
+
+  .gpgp-bin-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .gpgp-top {
+    position: static;
+    border-bottom: none;
+    box-shadow: none;
+  }
+
+  .checkout-footer.is-order-footer {
+    position: static;
+    background: #1b1410;
+    border-top: 1px solid #3f342b;
+  }
+}
+
+@keyframes shimmerTray {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .steel-bin-label {
@@ -1474,7 +1719,7 @@ button:disabled {
   margin-bottom: 12px;
 }
 
-/* Sticky Bottom Checkout Bar (Uber Eats / foodpanda style) */
+/* Sticky Bottom Checkout Bar — Unified Chili Red Primary CTA */
 .checkout-footer {
   position: sticky;
   bottom: 0;
@@ -1491,7 +1736,7 @@ button:disabled {
   min-height: 52px;
   padding: 0 16px;
   border-radius: var(--radius-md);
-  background: var(--ink);
+  background: var(--brand);
   color: #fff;
   display: flex;
   align-items: center;
@@ -1500,10 +1745,11 @@ button:disabled {
   width: 100%;
   font-weight: 800;
   font-size: 0.95rem;
+  box-shadow: 0 2px 0 #962213;
 }
 
 .checkout-bar-btn.is-error {
-  background: var(--brand);
+  background: #6b1b12;
 }
 
 .checkout-count-pill {

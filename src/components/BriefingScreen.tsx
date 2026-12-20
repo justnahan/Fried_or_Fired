@@ -75,128 +75,133 @@ export const BriefingScreen: React.FC<BriefingScreenProps> = ({
         <span className="tag tag-muted num">{effectiveTimeLimit} 分</span>
       </header>
 
-      <main className="screen-body" style={{ gap: 10 }}>
-        {/* Good Pizza, Great Pizza Style Counter Scene with Customer */}
-        <section className="counter-scene">
-          <img
-            src="./images/stall-hero.jpg"
-            alt="巷口黃金炸物攤櫃檯"
-            className="counter-scene-bg"
-          />
-          <div className="counter-customer-stage">
-            <div className="counter-order-badge">
-              <span className="counter-pill num">
-                {scenario.people} 人單・預算 ${scenario.budget}
-              </span>
-              <span className="counter-pill num">
-                期限 {effectiveTimeLimit} 分
+      <main className="screen-body desktop-two-col has-sticky-footer" style={{ gap: 12 }}>
+        {/* Left on desktop: Counter Scene + Speech Bubble */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {/* Good Pizza, Great Pizza Style Counter Scene with Customer */}
+          <section className="counter-scene">
+            <img
+              src="./images/stall-hero.jpg"
+              alt="巷口黃金炸物攤櫃檯"
+              className="counter-scene-bg"
+            />
+            <div className="counter-customer-stage">
+              <div className="counter-order-badge">
+                <span className="counter-pill num">
+                  {scenario.people} 人單・預算 ${scenario.budget}
+                </span>
+                <span className="counter-pill num">
+                  期限 {effectiveTimeLimit} 分
+                </span>
+              </div>
+
+              <div className="counter-customer-frame">
+                <CoworkerAvatar
+                  variant={(scenario.levelNumber + 2) % 12}
+                  size={76}
+                  mood={customerMood}
+                />
+                <span className="counter-nameplate">
+                  {scenario.contactName ?? '訂餐窗口'}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Comic Speech Bubble */}
+          <section className="speech-bubble" aria-live="polite">
+            <p
+              style={{
+                margin: 0,
+                fontSize: '0.94rem',
+                fontWeight: 700,
+                lineHeight: 1.5,
+                color: 'var(--ink)',
+              }}
+            >
+              {latestSummary ? latestSummary.answer : scenario.customerNote}
+            </p>
+
+            {/* Sticky note tags of everything confirmed so far */}
+            {askedTopics.length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 5,
+                  marginTop: 10,
+                  paddingTop: 8,
+                  borderTop: '1px dashed var(--border-strong)',
+                }}
+              >
+                {askedTopics.flatMap((t) =>
+                  buildBossTopicSummary(t, scenario.coworkers).highlights.map(
+                    (h) => (
+                      <span
+                        key={`${t}-${h}`}
+                        className={`tag ${
+                          t === 'restrictions' && h !== '無特殊飲食禁忌'
+                            ? 'tag-red'
+                            : 'tag-green'
+                        }`}
+                      >
+                        {h}
+                      </span>
+                    )
+                  )
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right on desktop: Low stock alert + Dialogue Replies */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {lowStockItems.length > 0 && (
+            <div className="alert-strip is-warn">
+              <span>
+                攤位備料提醒：
+                {lowStockItems.map((i) => `${i.name}（剩 ${i.count}）`).join('、')}
               </span>
             </div>
+          )}
 
-            <div className="counter-customer-frame">
-              <CoworkerAvatar
-                variant={(scenario.levelNumber + 2) % 12}
-                size={76}
-                mood={customerMood}
-              />
-              <span className="counter-nameplate">
-                {scenario.contactName ?? '訂餐窗口'}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Comic Speech Bubble */}
-        <section className="speech-bubble" aria-live="polite">
-          <p
-            style={{
-              margin: 0,
-              fontSize: '0.94rem',
-              fontWeight: 700,
-              lineHeight: 1.5,
-              color: 'var(--ink)',
-            }}
-          >
-            {latestSummary ? latestSummary.answer : scenario.customerNote}
-          </p>
-
-          {/* Sticky note tags of everything confirmed so far */}
-          {askedTopics.length > 0 && (
+          {/* Boss Dialogue Replies (like "What?" in Good Pizza, Great Pizza) */}
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div
               style={{
                 display: 'flex',
-                flexWrap: 'wrap',
-                gap: 5,
-                marginTop: 10,
-                paddingTop: 8,
-                borderTop: '1px dashed var(--border-strong)',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                fontSize: '0.78rem',
+                color: 'var(--ink-secondary)',
+                fontWeight: 700,
+                padding: '0 2px',
               }}
             >
-              {askedTopics.flatMap((t) =>
-                buildBossTopicSummary(t, scenario.coworkers).highlights.map(
-                  (h) => (
-                    <span
-                      key={`${t}-${h}`}
-                      className={`tag ${
-                        t === 'restrictions' && h !== '無特殊飲食禁忌'
-                          ? 'tag-red'
-                          : 'tag-green'
-                      }`}
-                    >
-                      {h}
-                    </span>
-                  )
-                )
-              )}
+              <span>趁客人還在，先追問一句？（剩 {callsRemaining} 次）</span>
+              <span className="num">每次 -{GAME_CONFIG.callTimeCostMinutes} 分</span>
             </div>
-          )}
-        </section>
 
-        {/* Low Stock Warning on your stall */}
-        {lowStockItems.length > 0 && (
-          <div className="alert-strip is-warn">
-            <span>
-              攤位備料提醒：
-              {lowStockItems.map((i) => `${i.name}（剩 ${i.count}）`).join('、')}
-            </span>
-          </div>
-        )}
-
-        {/* Boss Dialogue Replies (like "What?" in Good Pizza, Great Pizza) */}
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              fontSize: '0.78rem',
-              color: 'var(--ink-secondary)',
-              fontWeight: 700,
-              padding: '0 2px',
-            }}
-          >
-            <span>趁客人還在，先追問一句？（剩 {callsRemaining} 次）</span>
-            <span className="num">每次 -{GAME_CONFIG.callTimeCostMinutes} 分</span>
-          </div>
-
-          {DIALOGUE_OPTIONS.map((opt) => {
-            const asked = askedTopics.includes(opt.id);
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                disabled={asked || callsRemaining <= 0}
-                className={`dialogue-reply-btn ${asked ? 'is-asked' : ''}`}
-                onClick={() => handleAsk(opt.id)}
-              >
-                <span>{opt.prompt}</span>
-                <span className="num" style={{ fontSize: '0.74rem', flexShrink: 0 }}>
-                  {asked ? '已問' : `-${GAME_CONFIG.callTimeCostMinutes}分`}
-                </span>
-              </button>
-            );
-          })}
-        </section>
+            {DIALOGUE_OPTIONS.map((opt) => {
+              const asked = askedTopics.includes(opt.id);
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={asked || callsRemaining <= 0}
+                  className={`dialogue-reply-btn ${asked ? 'is-asked' : ''}`}
+                  onClick={() => handleAsk(opt.id)}
+                >
+                  <span>{opt.prompt}</span>
+                  <span className="num" style={{ fontSize: '0.74rem', flexShrink: 0 }}>
+                    {asked ? '已問' : `-${GAME_CONFIG.callTimeCostMinutes}分`}
+                  </span>
+                </button>
+              );
+            })}
+          </section>
+        </div>
       </main>
 
       <footer className="checkout-footer">
