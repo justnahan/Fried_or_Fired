@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { GAME_CONFIG } from '../data/config';
-import { MENU_ITEMS } from '../data/menu';
+import { MENU_BY_ID, MENU_ITEMS } from '../data/menu';
 import type {
   AppliedEventEffect,
   MenuItem,
@@ -10,7 +10,7 @@ import type {
 } from '../types/game';
 import { FoodIcon } from './Icons';
 
-type FilterTab = 'main' | 'snack' | 'veg_sweet' | 'set' | 'selected';
+type ShelfTab = 'meat_snack' | 'veg_sweet_set';
 
 interface OrderScreenProps {
   scenario: Scenario;
@@ -30,13 +30,6 @@ interface OrderScreenProps {
   onBack: () => void;
 }
 
-const RACK_TABS: { id: FilterTab; label: string }[] = [
-  { id: 'main', label: '肉類主食架' },
-  { id: 'snack', label: '小點豆類架' },
-  { id: 'veg_sweet', label: '蔬菜甜品架' },
-  { id: 'set', label: '套餐' },
-];
-
 export const OrderScreen: React.FC<OrderScreenProps> = ({
   scenario,
   effectiveBudget,
@@ -54,7 +47,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
   onRequestConfirm,
   onBack,
 }) => {
-  const [activeTab, setActiveTab] = useState<FilterTab>('main');
+  const [shelf, setShelf] = useState<ShelfTab>('meat_snack');
   const [showGiftPanel, setShowGiftPanel] = useState(false);
 
   const callsRemaining = Math.max(0, scenario.askLimit - callsUsed);
@@ -80,157 +73,159 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
     orderLines.find((l) => l.itemId === itemId && Boolean(l.gifted) === gifted)
       ?.quantity ?? 0;
 
-  const selectedItemCount = MENU_ITEMS.filter(
-    (item) => getQty(item.id, false) + getQty(item.id, true) > 0
-  ).length;
+  // Split 24 items cleanly into 2 full 12-bin showcase shelves (3 cols x 4 rows each!)
+  const shelfItems = MENU_ITEMS.filter((item) => {
+    if (shelf === 'meat_snack') {
+      return item.category === 'main' || item.category === 'snack';
+    }
+    return (
+      item.category === 'vegetable' ||
+      item.category === 'sweet' ||
+      item.category === 'drink' ||
+      item.category === 'set'
+    );
+  });
 
   const giftableItems = MENU_ITEMS.filter((item) => item.canGift);
 
-  const filteredItems = MENU_ITEMS.filter((item) => {
-    if (activeTab === 'selected') {
-      return getQty(item.id, false) + getQty(item.id, true) > 0;
-    }
-    if (activeTab === 'veg_sweet') {
-      return (
-        item.category === 'vegetable' ||
-        item.category === 'sweet' ||
-        item.category === 'drink'
-      );
-    }
-    return item.category === activeTab;
-  });
+  // Aggregate basket thumbnails for the live visual fry basket
+  const basketSummary = Object.values(
+    orderLines.reduce<Record<string, { itemId: string; quantity: number }>>(
+      (acc, l) => {
+        if (l.quantity <= 0) return acc;
+        if (!acc[l.itemId]) acc[l.itemId] = { itemId: l.itemId, quantity: 0 };
+        acc[l.itemId].quantity += l.quantity;
+        return acc;
+      },
+      {}
+    )
+  );
 
   return (
     <>
-      {/* Interactive Taiwanese Fried Chicken Stall Stage (Phone, Sticky Note, Fry Basket) */}
-      <section className="stall-stage" aria-label="鹹酥雞攤位檯面">
-        <img
-          src="./images/stall-hero.jpg"
-          alt="巷口黃金炸物攤"
-          className="stall-stage-bg"
-        />
-        <div className="stall-stage-overlay">
-          <div className="stall-stage-top">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              <button
-                type="button"
-                className="banner-back-btn"
-                onClick={onBack}
-                aria-label="返回接單頁"
+      {/* Good Pizza, Great Pizza Style Compact Top Prep Bar + Live Visual Fry Basket */}
+      <header className="gpgp-top">
+        <div className="gpgp-header-row">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+            <button
+              type="button"
+              className="banner-back-btn"
+              style={{ width: 34, height: 34 }}
+              onClick={onBack}
+              aria-label="返回櫃檯對話"
+            >
+              ←
+            </button>
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontWeight: 900,
+                  fontSize: '0.88rem',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
               >
-                ←
-              </button>
-              <div style={{ minWidth: 0 }}>
-                <div
-                  style={{
-                    fontWeight: 900,
-                    fontSize: '0.96rem',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {scenario.title}・{effectivePeople} 人單
-                </div>
-                <div className="num" style={{ fontSize: '0.72rem', opacity: 0.9 }}>
-                  預算 ${effectiveBudget} ｜ 炸時 {estimatedFryMinutes}/{effectiveTimeLimit} 分
-                </div>
+                {scenario.title}・{effectivePeople}人
               </div>
             </div>
           </div>
 
-          {/* 3 Interactive Diegetic Stall Props on the Counter */}
-          <div className="stall-props-row">
+          <div className="gpgp-mini-actions">
             <button
               type="button"
-              className="stall-prop-btn stall-prop-phone"
+              className="gpgp-tool-btn is-phone"
               disabled={callsRemaining <= 0}
               onClick={onOpenCallModal}
             >
-              <span>攤位電話</span>
-              <span className="num" style={{ fontSize: '0.7rem', opacity: 0.85 }}>
-                回電 ({callsRemaining}/{scenario.askLimit})
-              </span>
+              回電 ({callsRemaining})
             </button>
-
             <button
               type="button"
-              className="stall-prop-btn stall-prop-note"
+              className="gpgp-tool-btn is-note"
               onClick={onOpenNotesDrawer}
             >
-              <span>訂單便條</span>
-              <span className="num" style={{ fontSize: '0.7rem', opacity: 0.85 }}>
-                {askedTopicsCount > 0 ? `已記 ${askedTopicsCount} 項` : '查看備註'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`stall-prop-btn stall-prop-basket ${isEmpty ? 'is-empty' : ''}`}
-              disabled={isEmpty || isOverBudget}
-              onClick={onRequestConfirm}
-            >
-              <span>{isOverBudget ? '超支了' : '油鍋炸籃'}</span>
-              <span className="num" style={{ fontSize: '0.72rem' }}>
-                {isEmpty ? '空籃' : `${totalItemCount}件・$${customerTotal}`}
-              </span>
+              便條{askedTopicsCount > 0 ? `(${askedTopicsCount})` : ''}
             </button>
           </div>
         </div>
-      </section>
 
-      {/* Sticky Compact Counter Meter + Rack Shelf Tabs */}
-      <header className="order-header">
-        <div className="order-stats-row" style={{ paddingTop: 8 }}>
-          <div className={`stat-chip ${isOverBudget ? 'is-danger' : ''}`}>
-            <span className="stat-label">{isOverBudget ? '超出預算' : '剩餘預算'}</span>
-            <span className="stat-value num">
-              {isOverBudget ? `-$${Math.abs(budgetRemaining)}` : `$${budgetRemaining}`}
+        {/* Live Visual Fry Basket: see the food you tossed in! */}
+        <div className="fry-basket-bar" aria-label="目前炸籃內容">
+          {basketSummary.length === 0 ? (
+            <span style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.55)' }}>
+              炸籃空空的 — 直接點下方鐵盤夾菜進油鍋！
             </span>
-          </div>
-          <div className="stat-chip">
-            <span className="stat-label">主食份數</span>
-            <span className="stat-value num">
-              {mainCount} / {effectivePeople}
-            </span>
-          </div>
-          <div className={`stat-chip ${overTime ? 'is-danger' : ''}`}>
-            <span className="stat-label">總份數 / 期限</span>
-            <span className="stat-value num">
-              {totalServings}份・{effectiveTimeLimit}分
-            </span>
-          </div>
-        </div>
-
-        <nav className="category-bar" aria-label="攤位食材層架">
-          {RACK_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`cat-pill ${activeTab === tab.id ? 'is-active' : ''}`}
-              aria-pressed={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-          {selectedItemCount > 0 && (
-            <button
-              type="button"
-              className={`cat-pill is-cart ${activeTab === 'selected' ? 'is-active' : ''}`}
-              aria-pressed={activeTab === 'selected'}
-              onClick={() => setActiveTab('selected')}
-            >
-              炸籃 ({selectedItemCount})
-            </button>
+          ) : (
+            <div className="fry-basket-items">
+              {basketSummary.map((entry) => {
+                const item = MENU_BY_ID[entry.itemId];
+                if (!item) return null;
+                return (
+                  <button
+                    key={entry.itemId}
+                    type="button"
+                    className="basket-chip"
+                    onClick={() => onChangeQuantity(entry.itemId, -1, false)}
+                    title={`點一下放回 1 份 ${item.name}`}
+                    aria-label={`炸籃內有 ${entry.quantity} 份 ${item.name}，點擊放回 1 份`}
+                  >
+                    <img src={`./images/trays/${item.id}.jpg`} alt={item.name} />
+                    <span className="basket-chip-qty num">×{entry.quantity}</span>
+                  </button>
+                );
+              })}
+            </div>
           )}
+        </div>
+
+        {/* Compact 3-Metric Strip */}
+        <div className="gpgp-meters">
+          <div className={`gpgp-meter ${isOverBudget ? 'is-danger' : ''}`}>
+            <span>{isOverBudget ? '超支' : '剩餘'}</span>
+            <strong className="num">
+              {isOverBudget ? `-$${Math.abs(budgetRemaining)}` : `$${budgetRemaining}`}
+            </strong>
+          </div>
+          <div className="gpgp-meter">
+            <span>主食</span>
+            <strong className="num">
+              {mainCount}/{effectivePeople}
+            </strong>
+          </div>
+          <div className={`gpgp-meter ${overTime ? 'is-danger' : ''}`}>
+            <span>炸時</span>
+            <strong className="num">
+              {estimatedFryMinutes}/{effectiveTimeLimit}分
+            </strong>
+          </div>
+        </div>
+
+        {/* Simple 2-Shelf Switcher (14 meat/snack bins | 10 veg/sweet/set bins) */}
+        <nav className="gpgp-shelf-tabs" aria-label="食材展示櫃分層">
+          <button
+            type="button"
+            className={`gpgp-shelf-tab ${shelf === 'meat_snack' ? 'is-active' : ''}`}
+            aria-pressed={shelf === 'meat_snack'}
+            onClick={() => setShelf('meat_snack')}
+          >
+            肉類・小點（上層櫃）
+          </button>
+          <button
+            type="button"
+            className={`gpgp-shelf-tab ${shelf === 'veg_sweet_set' ? 'is-active' : ''}`}
+            aria-pressed={shelf === 'veg_sweet_set'}
+            onClick={() => setShelf('veg_sweet_set')}
+          >
+            蔬菜・甜品・套餐（下層櫃）
+          </button>
         </nav>
       </header>
 
-      {/* Brushed Stainless-Steel Display Rack */}
-      <main className="steel-rack-bg">
+      {/* 3-Column Tight Stainless-Steel Prep Counter */}
+      <main className="gpgp-counter">
         {(appliedEvent || isOverBudget || overTime) && (
-          <div style={{ marginBottom: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ marginBottom: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {appliedEvent && (
               <div className="alert-strip is-info">
                 <span>突發狀況：{appliedEvent.summaryText}</span>
@@ -249,24 +244,9 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
           </div>
         )}
 
-        <div
-          style={{
-            fontSize: '0.74rem',
-            color: 'rgba(255, 245, 232, 0.72)',
-            marginBottom: 8,
-            padding: '0 2px',
-            display: 'flex',
-            justifyContent: 'space-between',
-          }}
-        >
-          <span>直接點鐵盤上的食物夾進炸籃</span>
-          <span>點左上「−」可放回</span>
-        </div>
-
-        {/* 2-Column Stainless-Steel Food Trays */}
-        <div className="steel-grid">
-          {filteredItems.map((item) => (
-            <StainlessSteelTray
+        <div className="gpgp-bin-grid">
+          {shelfItems.map((item) => (
+            <CompactSteelBin
               key={item.id}
               item={item}
               paidQty={getQty(item.id, false)}
@@ -278,7 +258,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
         </div>
 
         {/* Collapsible Boss Gift Shelf */}
-        <section className="gift-panel" style={{ margin: '12px 0 0' }}>
+        <section className="gift-panel" style={{ margin: '10px 0 0' }}>
           <button
             type="button"
             className="gift-panel-toggle"
@@ -286,8 +266,8 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
             onClick={() => setShowGiftPanel((v) => !v)}
           >
             <span>
-              老闆加碼招待（不計入客人預算）
-              {totalGiftCount > 0 && `・已招待 ${totalGiftCount} 份 / 成本 $${giftCost}`}
+              老闆加碼招待（不計預算）
+              {totalGiftCount > 0 && `・${totalGiftCount}份 / 成本$${giftCost}`}
             </span>
             <span>{showGiftPanel ? '收起 ▲' : '展開 ▼'}</span>
           </button>
@@ -304,13 +284,13 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
                 return (
                   <div key={item.id} className="gift-mini-card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                      <strong style={{ fontSize: '0.82rem' }}>{item.name}</strong>
-                      <span className="num" style={{ fontSize: '0.72rem', color: 'var(--basil)', fontWeight: 700 }}>
+                      <strong style={{ fontSize: '0.8rem' }}>{item.name}</strong>
+                      <span className="num" style={{ fontSize: '0.7rem', color: 'var(--basil)', fontWeight: 700 }}>
                         成本${unitCost}
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                      <span className="num" style={{ fontSize: '0.72rem', color: 'var(--ink-tertiary)' }}>
+                      <span className="num" style={{ fontSize: '0.7rem', color: 'var(--ink-tertiary)' }}>
                         剩 {stockLeft}
                       </span>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -318,7 +298,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
                           <button
                             type="button"
                             className="nav-btn"
-                            style={{ minWidth: 32, minHeight: 32 }}
+                            style={{ minWidth: 30, minHeight: 30 }}
                             onClick={() => onChangeQuantity(item.id, -1, true)}
                             aria-label={`減少招待 ${item.name}`}
                           >
@@ -326,7 +306,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
                           </button>
                         )}
                         {giftQty > 0 && (
-                          <span className="num" style={{ fontWeight: 800, fontSize: '0.84rem', minWidth: 16, textAlign: 'center' }}>
+                          <span className="num" style={{ fontWeight: 800, fontSize: '0.82rem', minWidth: 16, textAlign: 'center' }}>
                             {giftQty}
                           </span>
                         )}
@@ -349,7 +329,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
         </section>
       </main>
 
-      {/* Sticky Bottom Checkout Bar */}
+      {/* Sticky Bottom Serve Button */}
       <footer className="checkout-footer">
         <button
           type="button"
@@ -367,7 +347,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
           ) : (
             <>
               <span className="checkout-count-pill num">{totalItemCount}</span>
-              <span>確認這籃並出餐</span>
+              <span>起鍋打包出餐</span>
               <span className="num">${customerTotal}</span>
             </>
           )}
@@ -377,7 +357,7 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
   );
 };
 
-interface StainlessSteelTrayProps {
+interface CompactSteelBinProps {
   item: MenuItem;
   paidQty: number;
   giftQty: number;
@@ -385,7 +365,7 @@ interface StainlessSteelTrayProps {
   onChangeQuantity: (itemId: string, delta: number, gifted?: boolean) => void;
 }
 
-const StainlessSteelTray: React.FC<StainlessSteelTrayProps> = ({
+const CompactSteelBin: React.FC<CompactSteelBinProps> = ({
   item,
   paidQty,
   giftQty,
@@ -398,99 +378,83 @@ const StainlessSteelTray: React.FC<StainlessSteelTrayProps> = ({
 
   return (
     <article
-      className={`steel-tray ${paidQty > 0 ? 'has-qty' : ''} ${soldOut ? 'is-soldout' : ''}`}
+      className={`steel-bin ${paidQty > 0 ? 'has-qty' : ''} ${soldOut ? 'is-soldout' : ''}`}
     >
-      {/* Floating remove button & quantity badge */}
       {paidQty > 0 && (
         <>
           <button
             type="button"
-            className="steel-minus-btn"
+            className="steel-bin-minus"
             onClick={() => onChangeQuantity(item.id, -1, false)}
-            aria-label={`減少 1 份 ${item.name}`}
+            aria-label={`放回 1 份 ${item.name}`}
           >
             −
           </button>
-          <span className="steel-qty-badge num" aria-live="polite">
+          <span className="steel-bin-qty num" aria-live="polite">
             ×{paidQty}
           </span>
         </>
       )}
 
-      <div className="steel-tray-pan">
-        <div className="steel-tray-meta-row">
-          <div style={{ display: 'flex', gap: 3 }}>
-            {item.tags.includes('spicy') && <span className="tag tag-red">辣</span>}
-            {item.tags.includes('seafood') && <span className="tag tag-red">海鮮</span>}
-          </div>
-          <span
-            className="num"
+      <button
+        type="button"
+        className="steel-bin-tap"
+        disabled={soldOut || stockLeft <= 0}
+        onClick={() => onChangeQuantity(item.id, 1, false)}
+        aria-label={`夾 1 份 ${item.name}（$${item.price}）`}
+      >
+        {soldOut ? (
+          <div
             style={{
-              fontWeight: 700,
-              color: stockLeft <= 2 ? 'var(--brand)' : 'var(--ink-secondary)',
+              width: '100%',
+              height: '100%',
+              background: '#9ba2aa',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            {soldOut ? '完售' : `剩${stockLeft}`}
-          </span>
-        </div>
-
-        {/* Tap directly on the food inside the steel tray to add +1 */}
-        <button
-          type="button"
-          className="steel-tray-tap"
-          disabled={soldOut || stockLeft <= 0}
-          onClick={() => onChangeQuantity(item.id, 1, false)}
-          aria-label={`夾 1 份 ${item.name}（$${item.price}）`}
-        >
-          {soldOut ? (
-            <div
-              style={{
-                width: '100%',
-                height: 92,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <span className="soldout-stamp">今日完售</span>
-            </div>
-          ) : !imgFailed ? (
-            <img
-              src={`./images/trays/${item.id}.jpg`}
-              alt={item.name}
-              onError={() => setImgFailed(true)}
-              style={{
-                width: '100%',
-                height: 96,
-                objectFit: 'cover',
-                borderRadius: 7,
-                display: 'block',
-                border: '1px solid rgba(35, 27, 20, 0.14)',
-              }}
-            />
-          ) : (
-            <div
-              style={{
-                width: '100%',
-                height: 96,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <FoodIcon type={item.iconType} size={62} />
-            </div>
-          )}
-
-          <h3 className="steel-tray-name">{item.name}</h3>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-            <span className="steel-tray-price num">${item.price}</span>
-            <span className="num" style={{ fontSize: '0.7rem', color: 'var(--ink-secondary)' }}>
-              {item.servings === 1 ? '1人份' : `${item.servings}人分`}・{item.fryMinutes}分
+            <span className="soldout-stamp" style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
+              完售
             </span>
           </div>
-        </button>
-      </div>
+        ) : !imgFailed ? (
+          <img
+            src={`./images/trays/${item.id}.jpg`}
+            alt={item.name}
+            className="steel-bin-img"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              background: '#faf3e3',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <FoodIcon type={item.iconType} size={48} />
+          </div>
+        )}
+
+        {!soldOut && item.tags.includes('spicy') && paidQty === 0 && (
+          <span className="steel-bin-flag">辣</span>
+        )}
+        {!soldOut && item.tags.includes('seafood') && paidQty === 0 && (
+          <span className="steel-bin-flag">海鮮</span>
+        )}
+        {!soldOut && stockLeft <= 4 && paidQty === 0 && (
+          <span className="steel-bin-lowstock num">剩{stockLeft}</span>
+        )}
+
+        <div className="steel-bin-label">
+          <span className="steel-bin-name">{item.name}</span>
+          <span className="steel-bin-price num">${item.price}</span>
+        </div>
+      </button>
     </article>
   );
 };

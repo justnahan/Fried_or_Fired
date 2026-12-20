@@ -1172,6 +1172,298 @@ button:disabled {
   box-shadow: none;
 }
 
+/* Good Pizza, Great Pizza Style Compact Stall Showcase (3-col tight steel bins + live visual fry basket) */
+.gpgp-top {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  background: #241c16;
+  color: #fff;
+  border-bottom: 3px solid #16100c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.gpgp-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px 6px;
+  background: linear-gradient(180deg, rgba(209, 56, 37, 0.22), transparent);
+}
+
+.gpgp-mini-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gpgp-tool-btn {
+  min-height: 36px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.gpgp-tool-btn.is-phone {
+  background: #fde8be;
+  color: #6b3405;
+}
+
+.gpgp-tool-btn.is-note {
+  background: #fff4b8;
+  color: #3d2e08;
+}
+
+/* Live Visual Fry Basket Tray (shows thumbnails of food you tossed in!) */
+.fry-basket-bar {
+  margin: 0 10px 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #17120e;
+  border: 1.5px solid #594b3e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 50px;
+}
+
+.fry-basket-items {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  flex: 1;
+  scrollbar-width: none;
+}
+
+.fry-basket-items::-webkit-scrollbar {
+  display: none;
+}
+
+.basket-chip {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid #e6a944;
+  flex-shrink: 0;
+  animation: popBadge 0.16s ease-out;
+}
+
+.basket-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.basket-chip-qty {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: rgba(209, 56, 37, 0.94);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 0 4px;
+  border-radius: 5px 0 0 0;
+}
+
+.gpgp-meters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+
+.gpgp-meter {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 7px;
+  padding: 4px 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.74rem;
+}
+
+.gpgp-meter.is-danger {
+  background: rgba(209, 56, 37, 0.35);
+  color: #ffd1c9;
+}
+
+.gpgp-shelf-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+
+.gpgp-shelf-tab {
+  min-height: 36px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.gpgp-shelf-tab.is-active {
+  background: #f2b84b;
+  color: #23180e;
+}
+
+/* 3-Column Tight Stainless-Steel Prep Counter (12 bins visible like Good Pizza!) */
+.gpgp-counter {
+  background: linear-gradient(180deg, #4b4744 0%, #34312e 100%);
+  padding: 10px 8px 14px;
+  flex: 1;
+}
+
+.gpgp-bin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.steel-bin {
+  position: relative;
+  border-radius: 10px;
+  padding: 3px;
+  background: linear-gradient(145deg, #dfe3e8 0%, #9fa7b0 55%, #737b84 100%);
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.steel-bin.has-qty {
+  background: linear-gradient(145deg, #ffe08a 0%, #e08214 60%, #b54e0c 100%);
+  box-shadow: 0 0 0 1.5px #ffe7ad, 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.steel-bin.is-soldout {
+  opacity: 0.5;
+}
+
+.steel-bin-tap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.04;
+  border-radius: 7px;
+  overflow: hidden;
+  display: block;
+  background: #2b2520;
+}
+
+.steel-bin-tap:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.steel-bin-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.steel-bin-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 4px 4px;
+  background: linear-gradient(to top, rgba(16, 12, 9, 0.92) 0%, rgba(16, 12, 9, 0.55) 65%, transparent 100%);
+  color: #fff;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.steel-bin-name {
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steel-bin-price {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #ffd378;
+}
+
+.steel-bin-flag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(209, 56, 37, 0.92);
+  color: #fff;
+  font-size: 0.64rem;
+  font-weight: 900;
+}
+
+.steel-bin-lowstock {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(24, 18, 13, 0.8);
+  color: #ffd378;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.steel-bin-qty {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  border: 2px solid #fff;
+  font-size: 0.75rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  animation: popBadge 0.15s ease-out;
+}
+
+.steel-bin-minus {
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid #fff;
+  font-size: 0.95rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+}
+
 /* Result Hero Spread */
 .result-hero-img {
   width: 100%;
