@@ -546,6 +546,250 @@ button:disabled {
   font-weight: 800;
 }
 
+/* Illustrated Stall Hero & Banner */
+.stall-hero-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  background: #231b14;
+}
+
+.stall-hero-img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+}
+
+.stall-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(24, 18, 13, 0.88) 0%,
+    rgba(24, 18, 13, 0.35) 48%,
+    rgba(24, 18, 13, 0.08) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+  color: #fff;
+}
+
+.stall-banner-mini {
+  position: relative;
+  height: 112px;
+  width: 100%;
+  overflow: hidden;
+  background: #231b14;
+}
+
+.stall-banner-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  display: block;
+}
+
+.stall-banner-mini-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(24, 18, 13, 0.52) 0%,
+    rgba(24, 18, 13, 0.12) 45%,
+    rgba(24, 18, 13, 0.72) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 12px;
+  color: #fff;
+}
+
+.banner-back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(24, 18, 13, 0.65);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 2-Column Visual Stall Display Trays */
+.stall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+
+.tray-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tray-card.has-qty {
+  border-color: var(--brand);
+  background: #fffcfa;
+  box-shadow: 0 2px 8px rgba(209, 56, 37, 0.1);
+}
+
+.tray-card.is-soldout {
+  opacity: 0.45;
+}
+
+.tray-top-badges {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 20px;
+  gap: 4px;
+}
+
+.tray-visual {
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tray-name {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.tray-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.tray-price {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--brand);
+}
+
+.tray-meta {
+  font-size: 0.7rem;
+  color: var(--ink-tertiary);
+}
+
+.tray-add-btn {
+  min-height: 40px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+}
+
+.tray-add-btn:active:not(:disabled) {
+  background: var(--border);
+}
+
+.tray-stepper {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: #fff;
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.tray-step-btn {
+  height: 40px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tray-step-val {
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+/* Collapsible Boss Gift Drawer Bar */
+.gift-panel {
+  margin: 0 12px 12px;
+  background: var(--surface);
+  border: 1px dashed var(--basil);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.gift-panel-toggle {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--basil-soft);
+  color: var(--basil);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.gift-panel-list {
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gift-mini-card {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Result Hero Spread */
+.result-hero-img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  display: block;
+  margin-bottom: 12px;
+}
+
 /* Sticky Bottom Checkout Bar (Uber Eats / foodpanda style) */
 .checkout-footer {
   position: sticky;

@@ -49,8 +49,13 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
       </header>
 
       <main className="screen-body">
-        {/* Score Summary */}
-        <section className="card" style={{ textAlign: 'center', padding: '20px 14px' }}>
+        {/* Score Summary with Illustrated Fried Chicken Spread */}
+        <section className="card" style={{ textAlign: 'center', padding: '14px 14px 18px' }}>
+          <img
+            src="./images/serving-bag.jpg"
+            alt="剛炸好的鹹酥雞整桌出餐"
+            className="result-hero-img"
+          />
           <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginBottom: 6 }} aria-label={`獲得 ${result.stars} 顆星`}>
             {[1, 2, 3].map((n) => (
               <StarIcon key={n} filled={result.stars >= n} size={30} />

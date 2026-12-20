@@ -1,7 +1,7 @@
 import React from 'react';
 import type { SavedProgress } from '../types/game';
 import { FIXED_SCENARIOS } from '../data/scenarios';
-import { StallHeroBanner, StarIcon } from './Icons';
+import { StarIcon } from './Icons';
 
 interface HomeScreenProps {
   progress: SavedProgress;
@@ -31,36 +31,49 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const hasProgress = Object.keys(progress.levels).length > 0;
 
   return (
-    <main className="screen-body" style={{ justifyContent: 'space-between', paddingTop: 18 }}>
+    <main className="screen-body" style={{ justifyContent: 'space-between', paddingTop: 14 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <section className="card" style={{ padding: '20px 16px', textAlign: 'center' }}>
-          <div style={{ marginBottom: 12 }}>
-            <StallHeroBanner />
+        {/* Illustrated Taiwanese Fried Chicken Stall Hero */}
+        <section className="stall-hero-card">
+          <img
+            src="./images/stall-hero.jpg"
+            alt="巷口黃金炸物攤"
+            className="stall-hero-img"
+          />
+          <div className="stall-hero-overlay">
+            <span
+              style={{
+                alignSelf: 'flex-start',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                padding: '3px 8px',
+                borderRadius: 6,
+                background: 'rgba(209, 56, 37, 0.92)',
+                marginBottom: 6,
+              }}
+            >
+              巷口黃金炸物攤・老闆模式
+            </span>
+            <h1
+              style={{
+                fontSize: '1.7rem',
+                fontWeight: 900,
+                margin: '0 0 4px',
+                letterSpacing: '0.02em',
+              }}
+            >
+              隨便炸？先問大家
+            </h1>
+            <p
+              style={{
+                fontSize: '0.84rem',
+                margin: 0,
+                color: 'rgba(255, 255, 255, 0.9)',
+              }}
+            >
+              客人只給預算跟人數，你來決定油鍋裡要炸什麼。
+            </p>
           </div>
-          <span className="tag tag-red" style={{ marginBottom: 8 }}>
-            巷口黃金炸物攤・老闆接單
-          </span>
-          <h1
-            style={{
-              fontSize: '1.65rem',
-              fontWeight: 900,
-              margin: '0 0 6px',
-              letterSpacing: '0.02em',
-            }}
-          >
-            隨便炸？先問大家
-          </h1>
-          <p
-            style={{
-              fontSize: '0.88rem',
-              color: 'var(--ink-secondary)',
-              margin: 0,
-            }}
-          >
-            客人只給預算跟人數，剩下的交給你配。
-            <br />
-            能不能讓整間辦公室都滿意，就看你怎麼出單。
-          </p>
         </section>
 
         <section
@@ -105,7 +118,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 8 }}>
         <button type="button" className="btn-primary is-brand" onClick={onStartContinue}>
-          {hasProgress ? '繼續接單' : '接第一張單'}
+          {hasProgress ? '繼續接單' : '開攤接第一張單'}
         </button>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
