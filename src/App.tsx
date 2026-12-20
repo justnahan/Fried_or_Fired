@@ -28,10 +28,11 @@ import { ResultScreen } from './components/ResultScreen';
 import {
   CallModal,
   ConfirmModal,
-  CoworkerDrawer,
   EventModal,
   GuideModal,
+  OrderNotesDrawer,
 } from './components/Modals';
+import type { BossTopic } from './components/Modals';
 
 type Screen = 'home' | 'levels' | 'briefing' | 'order' | 'result';
 
@@ -42,7 +43,7 @@ export const App: React.FC = () => {
 
   // Active game session state
   const [scenario, setScenario] = useState<Scenario>(FIXED_SCENARIOS[0]);
-  const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+  const [askedTopics, setAskedTopics] = useState<BossTopic[]>([]);
   const [orderLines, setOrderLines] = useState<OrderLine[]>([]);
   const [callsUsed, setCallsUsed] = useState(0);
   const [appliedEvent, setAppliedEvent] = useState<AppliedEventEffect | null>(null);
@@ -50,50 +51,36 @@ export const App: React.FC = () => {
   const [activeEventId, setActiveEventId] = useState<string | null>(null);
 
   // In-game overlays
-  const [showCoworkers, setShowCoworkers] = useState(false);
+  const [showNotesDrawer, setShowNotesDrawer] = useState(false);
   const [showCallModal, setShowCallModal] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [finalResult, setFinalResult] = useState<ScoreBreakdown | null>(null);
 
-  // Build scenario with current revealed flags
-  const scenarioWithReveals: Scenario = useMemo(
-    () => ({
-      ...scenario,
-      coworkers: scenario.coworkers.map((c) => ({
-        ...c,
-        revealed: c.revealed || revealedIds.has(c.id),
-      })),
-    }),
-    [scenario, revealedIds]
-  );
-
   const effectiveState = useMemo(
-    () => getEffectiveScenarioState(scenarioWithReveals, callsUsed, appliedEvent),
-    [scenarioWithReveals, callsUsed, appliedEvent]
+    () => getEffectiveScenarioState(scenario, callsUsed, appliedEvent),
+    [scenario, callsUsed, appliedEvent]
   );
 
   const preview = useMemo(
     () =>
       evaluateOrder({
-        scenario: scenarioWithReveals,
+        scenario,
         orderLines,
         callsUsed,
         appliedEvent,
       }),
-    [scenarioWithReveals, orderLines, callsUsed, appliedEvent]
+    [scenario, orderLines, callsUsed, appliedEvent]
   );
 
   const startScenario = (target: Scenario) => {
     setScenario(target);
-    setRevealedIds(
-      new Set(target.coworkers.filter((c) => c.revealed).map((c) => c.id))
-    );
+    setAskedTopics([]);
     setOrderLines([]);
     setCallsUsed(0);
     setAppliedEvent(null);
     setEventTriggered(false);
     setActiveEventId(null);
-    setShowCoworkers(false);
+    setShowNotesDrawer(false);
     setShowCallModal(false);
     setShowConfirmModal(false);
     setFinalResult(null);
@@ -185,40 +172,17 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleAskRestrictions = () => {
-    if (callsUsed >= scenario.askLimit) return;
+  const handleAskTopic = (topic: BossTopic) => {
+    if (callsUsed >= scenario.askLimit || askedTopics.includes(topic)) return;
     setCallsUsed((c) => c + 1);
-    setRevealedIds((prev) => {
-      const next = new Set(prev);
-      const restrictedUnrevealed = effectiveState.coworkers.filter(
-        (c) => !c.revealed && c.restrictions.length > 0
-      );
-      if (restrictedUnrevealed.length > 0) {
-        for (const c of restrictedUnrevealed) next.add(c.id);
-      } else {
-        // Fallback: reveal up to 2 unrevealed coworkers so the call is always useful
-        const others = effectiveState.coworkers
-          .filter((c) => !c.revealed)
-          .slice(0, 2);
-        for (const c of others) next.add(c.id);
-      }
-      return next;
-    });
+    setAskedTopics((prev) => [...prev, topic]);
     setShowCallModal(false);
-    setShowCoworkers(true);
-  };
-
-  const handleAskCoworker = (coworkerId: string) => {
-    if (callsUsed >= scenario.askLimit) return;
-    setCallsUsed((c) => c + 1);
-    setRevealedIds((prev) => new Set(prev).add(coworkerId));
-    setShowCallModal(false);
-    setShowCoworkers(true);
+    setShowNotesDrawer(true);
   };
 
   const handleConfirmOrder = () => {
     const result = evaluateOrder({
-      scenario: scenarioWithReveals,
+      scenario,
       orderLines,
       callsUsed,
       appliedEvent,
@@ -264,7 +228,7 @@ export const App: React.FC = () => {
 
       {screen === 'briefing' && (
         <BriefingScreen
-          scenario={scenarioWithReveals}
+          scenario={scenario}
           onStartOrder={() => setScreen('order')}
           onBack={() => setScreen('levels')}
         />
@@ -272,19 +236,19 @@ export const App: React.FC = () => {
 
       {screen === 'order' && (
         <OrderScreen
-          scenario={scenarioWithReveals}
+          scenario={scenario}
           effectiveBudget={effectiveState.budget}
           effectivePeople={effectiveState.people}
           effectiveTimeLimit={effectiveState.timeLimitMinutes}
-          effectiveCoworkers={effectiveState.coworkers}
           stockMap={effectiveState.stockMap}
           orderLines={orderLines}
           callsUsed={callsUsed}
+          askedTopicsCount={askedTopics.length}
           appliedEvent={appliedEvent}
           preview={preview}
           onChangeQuantity={handleChangeQuantity}
           onOpenCallModal={() => setShowCallModal(true)}
-          onOpenCoworkerDrawer={() => setShowCoworkers(true)}
+          onOpenNotesDrawer={() => setShowNotesDrawer(true)}
           onRequestConfirm={() => setShowConfirmModal(true)}
           onBack={() => setScreen('briefing')}
         />
@@ -308,20 +272,20 @@ export const App: React.FC = () => {
       {/* Overlays & Modals */}
       {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
 
-      {showCoworkers && (
-        <CoworkerDrawer
+      {showNotesDrawer && (
+        <OrderNotesDrawer
+          customerNote={scenario.customerNote}
+          askedTopics={askedTopics}
           coworkers={effectiveState.coworkers}
-          isGrouped={scenario.isGrouped}
-          onClose={() => setShowCoworkers(false)}
+          onClose={() => setShowNotesDrawer(false)}
         />
       )}
 
       {showCallModal && (
         <CallModal
-          coworkers={effectiveState.coworkers}
           callsRemaining={Math.max(0, scenario.askLimit - callsUsed)}
-          onAskRestrictions={handleAskRestrictions}
-          onAskCoworker={handleAskCoworker}
+          askedTopics={askedTopics}
+          onAskTopic={handleAskTopic}
           onClose={() => setShowCallModal(false)}
         />
       )}

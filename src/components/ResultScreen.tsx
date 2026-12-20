@@ -142,10 +142,10 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
           )}
         </section>
 
-        {/* Coworker Satisfaction & Full Reveal */}
+        {/* Post-delivery Office Reactions */}
         <section>
           <h2 style={{ margin: '0 0 8px', fontSize: '0.92rem', fontWeight: 800 }}>
-            大家吃完的反應（已公開完整需求）
+            這單送到辦公室後的大家反應
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {result.coworkerResults.map((c, idx) => {

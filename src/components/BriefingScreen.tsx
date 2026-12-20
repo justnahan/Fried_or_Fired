@@ -2,7 +2,6 @@ import React from 'react';
 import { MENU_BY_ID } from '../data/menu';
 import { GAME_CONFIG } from '../data/config';
 import type { Scenario } from '../types/game';
-import { CoworkerAvatar } from './Icons';
 
 interface BriefingScreenProps {
   scenario: Scenario;
@@ -39,10 +38,28 @@ export const BriefingScreen: React.FC<BriefingScreenProps> = ({
       </header>
 
       <main className="screen-body">
-        {/* Incoming Order Card */}
+        {/* Stall Counter Visual */}
+        <section className="stall-hero-card">
+          <img
+            src="./images/stall-hero.jpg"
+            alt="巷口黃金炸物攤"
+            className="stall-hero-img"
+            style={{ height: 150 }}
+          />
+          <div className="stall-hero-overlay" style={{ padding: 12 }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 700, opacity: 0.9 }}>
+              新來電訂單・訂餐窗口聯絡
+            </span>
+            <strong style={{ fontSize: '1.05rem' }}>
+              {scenario.people} 人團體單（預算 ${scenario.budget}）
+            </strong>
+          </div>
+        </section>
+
+        {/* Contact Person Message */}
         <section className="card">
           <div style={{ fontSize: '0.75rem', color: 'var(--ink-tertiary)', fontWeight: 700, marginBottom: 6 }}>
-            客人備註
+            訂餐窗口說：
           </div>
           <p
             style={{
@@ -85,7 +102,7 @@ export const BriefingScreen: React.FC<BriefingScreenProps> = ({
           >
             <span className="num">平均每人約 ${perPerson}</span>
             <span>
-              可回電確認 {scenario.askLimit} 次（每次 -{GAME_CONFIG.callTimeCostMinutes} 分）
+              配餐時可回電問窗口 {scenario.askLimit} 次（每次 -{GAME_CONFIG.callTimeCostMinutes} 分）
             </span>
           </div>
         </section>
@@ -94,75 +111,26 @@ export const BriefingScreen: React.FC<BriefingScreenProps> = ({
         {lowStockItems.length > 0 && (
           <div className="alert-strip is-warn">
             <span>
-              現場庫存偏少：
+              攤位備料偏少：
               {lowStockItems.map((i) => `${i.name}（剩 ${i.count}）`).join('、')}
             </span>
           </div>
         )}
 
-        {/* Vertical 2-Column Coworker Grid (no horizontal scrolling) */}
-        <section>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'baseline',
-              marginBottom: 8,
-            }}
-          >
-            <h2 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800 }}>
-              {scenario.isGrouped
-                ? `用餐小組（${scenario.coworkers.length} 組・共 ${scenario.people} 人）`
-                : `訂餐同事（共 ${scenario.coworkers.length} 人）`}
-            </h2>
-            <span style={{ fontSize: '0.74rem', color: 'var(--ink-tertiary)' }}>
-              往下滑看全部
-            </span>
+        {/* Boss Perspective Note */}
+        <section className="card" style={{ background: 'var(--surface-warm)' }}>
+          <div style={{ fontSize: '0.82rem', fontWeight: 800, marginBottom: 4 }}>
+            老闆接單備忘
           </div>
-
-          <div className={`coworker-grid ${scenario.isGrouped ? 'is-grouped' : ''}`}>
-            {scenario.coworkers.map((c) => (
-              <div key={c.id} className="coworker-tile">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <CoworkerAvatar variant={c.avatarVariant} size={34} />
-                  <div style={{ minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontWeight: 800,
-                        fontSize: '0.86rem',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {c.name}
-                    </div>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--ink-tertiary)', fontWeight: 600 }}>
-                      {GAME_CONFIG.appetiteLabels[c.appetite]}
-                    </span>
-                  </div>
-                </div>
-                <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)' }}>
-                  {c.publicClue}
-                </div>
-                {c.revealed ? (
-                  <div style={{ fontSize: '0.74rem', color: 'var(--basil)', fontWeight: 700 }}>
-                    {c.hiddenClue}
-                  </div>
-                ) : (
-                  <div style={{ fontSize: '0.72rem', color: 'var(--ink-tertiary)', fontWeight: 600 }}>
-                    ？尚未詢問細節
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
+            你並不知道對方辦公室裡每個人叫什麼名字或愛吃什麼——只能從預算、人數判斷，或在開炸前回電跟訂餐窗口多問兩句（例如有沒有人吃素、過敏、不吃辣或食量偏大）。
+          </p>
         </section>
       </main>
 
       <footer className="checkout-footer">
         <button type="button" className="btn-primary is-brand" onClick={onStartOrder}>
-          開始配餐
+          開始夾菜配餐
         </button>
       </footer>
     </>

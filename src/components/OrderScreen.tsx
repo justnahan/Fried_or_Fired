@@ -3,7 +3,6 @@ import { GAME_CONFIG } from '../data/config';
 import { MENU_ITEMS } from '../data/menu';
 import type {
   AppliedEventEffect,
-  Coworker,
   MenuItem,
   OrderLine,
   Scenario,
@@ -18,15 +17,15 @@ interface OrderScreenProps {
   effectiveBudget: number;
   effectivePeople: number;
   effectiveTimeLimit: number;
-  effectiveCoworkers: Coworker[];
   stockMap: Record<string, number>;
   orderLines: OrderLine[];
   callsUsed: number;
+  askedTopicsCount: number;
   appliedEvent: AppliedEventEffect | null;
   preview: ScoreBreakdown;
   onChangeQuantity: (itemId: string, delta: number, gifted?: boolean) => void;
   onOpenCallModal: () => void;
-  onOpenCoworkerDrawer: () => void;
+  onOpenNotesDrawer: () => void;
   onRequestConfirm: () => void;
   onBack: () => void;
 }
@@ -43,15 +42,15 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
   effectiveBudget,
   effectivePeople,
   effectiveTimeLimit,
-  effectiveCoworkers,
   stockMap,
   orderLines,
   callsUsed,
+  askedTopicsCount,
   appliedEvent,
   preview,
   onChangeQuantity,
   onOpenCallModal,
-  onOpenCoworkerDrawer,
+  onOpenNotesDrawer,
   onRequestConfirm,
   onBack,
 }) => {
@@ -59,8 +58,6 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
   const [showGiftPanel, setShowGiftPanel] = useState(false);
 
   const callsRemaining = Math.max(0, scenario.askLimit - callsUsed);
-  const revealedCount = effectiveCoworkers.filter((c) => c.revealed).length;
-  const allRevealed = revealedCount === effectiveCoworkers.length;
 
   const {
     customerTotal,
@@ -168,18 +165,18 @@ export const OrderScreen: React.FC<OrderScreenProps> = ({
         <div className="order-actions-row">
           <button
             type="button"
-            className={`action-pill ${callsRemaining > 0 && !allRevealed ? 'is-accent' : ''}`}
-            disabled={callsRemaining <= 0 || allRevealed}
+            className={`action-pill ${callsRemaining > 0 ? 'is-accent' : ''}`}
+            disabled={callsRemaining <= 0}
             onClick={onOpenCallModal}
           >
-            回電確認 ({callsRemaining}/{scenario.askLimit})
+            回電問窗口 ({callsRemaining}/{scenario.askLimit})
           </button>
           <button
             type="button"
             className="action-pill"
-            onClick={onOpenCoworkerDrawer}
+            onClick={onOpenNotesDrawer}
           >
-            客人名單 ({revealedCount}/{effectiveCoworkers.length})
+            訂單筆記{askedTopicsCount > 0 ? ` (${askedTopicsCount})` : ''}
           </button>
         </div>
 

@@ -7,177 +7,246 @@ import type {
   OrderLine,
   ScoreBreakdown,
 } from '../types/game';
-import { CoworkerAvatar } from './Icons';
 
-/* ---------------- 1. Coworker Drawer ---------------- */
-interface CoworkerDrawerProps {
+export type BossTopic = 'restrictions' | 'appetite_sharing' | 'tastes';
+
+/**
+ * Generates realistic summary answers from the company's contact person
+ * without leaking individual coworker names/cards to the stall boss.
+ */
+export function buildBossTopicSummary(
+  topic: BossTopic,
+  coworkers: Coworker[]
+): { title: string; answer: string; highlights: string[] } {
+  const countBy = (pred: (c: Coworker) => boolean) =>
+    coworkers.reduce((sum, c) => sum + (pred(c) ? c.groupSize ?? 1 : 0), 0);
+
+  if (topic === 'restrictions') {
+    const veg = countBy((c) => c.restrictions.includes('meat'));
+    const noSpicy = countBy((c) => c.restrictions.includes('spicy'));
+    const noSeafood = countBy((c) => c.restrictions.includes('seafood'));
+    const highlights: string[] = [];
+    if (veg > 0) highlights.push(`素食（不吃肉與海鮮）：${veg} 人`);
+    if (noSpicy > 0) highlights.push(`完全不吃辣：${noSpicy} 人`);
+    if (noSeafood > 0) highlights.push(`海鮮過敏：${noSeafood} 人`);
+
+    if (highlights.length === 0) {
+      return {
+        title: '忌口與過敏',
+        answer: '窗口：「我剛問了一圈，這單沒有人吃素、過敏或不吃辣，正常配就行！」',
+        highlights: ['無特殊飲食禁忌'],
+      };
+    }
+    return {
+      title: '忌口與過敏',
+      answer: `窗口：「還好你有問！我們這邊有 ${highlights.join('、')}，再麻煩幫我避開！」`,
+      highlights,
+    };
+  }
+
+  if (topic === 'appetite_sharing') {
+    const big = countBy((c) => c.appetite === 'large');
+    const small = countBy((c) => c.appetite === 'small');
+    const late = countBy((c) => c.archetype === 'latecomer');
+    const antiScramble = countBy((c) => c.archetype === 'anti_scramble');
+    const highlights: string[] = [];
+    if (big > 0) highlights.push(`大食量：${big} 人`);
+    if (small > 0) highlights.push(`小鳥胃：${small} 人`);
+    if (late > 0) highlights.push(`會晚到需留獨立一份：${late} 人`);
+    if (antiScramble > 0) highlights.push(`不喜歡搶最後一塊：${antiScramble} 人`);
+
+    return {
+      title: '食量與分食習慣',
+      answer:
+        highlights.length > 0
+          ? `窗口：「這批人裡大概有 ${highlights.join('、')}，份量跟包裝再麻煩抓一下。」`
+          : '窗口：「大家食量都差不多中等，照一般人數配主食跟小點就好。」',
+      highlights: highlights.length > 0 ? highlights : ['全員中等食量'],
+    };
+  }
+
+  // tastes
+  const meat = countBy((c) => c.archetype === 'meat_lover');
+  const sweet = countBy((c) => c.archetype === 'sweet_tooth');
+  const explorer = countBy((c) => c.archetype === 'explorer');
+  const classic = countBy((c) => c.archetype === 'classic_fan');
+  const budget = countBy((c) => c.archetype === 'budget_guardian');
+  const highlights: string[] = [];
+  if (meat > 0) highlights.push(`重度肉食派：${meat} 人`);
+  if (classic > 0) highlights.push(`愛吃基本經典款：${classic} 人`);
+  if (sweet > 0) highlights.push(`想吃甜食或飲料：${sweet} 人`);
+  if (explorer > 0) highlights.push(`喜歡種類多樣：${explorer} 人`);
+  if (budget > 0) highlights.push(`在意預算花在刀口上：${budget} 人`);
+
+  return {
+    title: '口味偏好',
+    answer:
+      highlights.length > 0
+        ? `窗口：「我大概聽一下，裡面有 ${highlights.join('、')}。」`
+        : '窗口：「大家口味都蠻大眾的，經典款配一點小菜就穩了！」',
+    highlights: highlights.length > 0 ? highlights : ['大眾經典口味'],
+  };
+}
+
+/* ---------------- 1. Boss Order Notes Drawer ---------------- */
+interface OrderNotesDrawerProps {
+  customerNote: string;
+  askedTopics: BossTopic[];
   coworkers: Coworker[];
-  isGrouped?: boolean;
   onClose: () => void;
 }
 
-export const CoworkerDrawer: React.FC<CoworkerDrawerProps> = ({
+export const OrderNotesDrawer: React.FC<OrderNotesDrawerProps> = ({
+  customerNote,
+  askedTopics,
   coworkers,
-  isGrouped,
   onClose,
 }) => (
-  <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="同事名單">
+  <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="老闆訂單筆記">
     <div className="modal-sheet">
       <div className="modal-header">
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>
-          {isGrouped ? '用餐小組名單' : '訂餐同事名單'}
+          訂單筆記
         </h2>
         <button type="button" className="nav-btn" onClick={onClose} aria-label="關閉">
           關閉
         </button>
       </div>
       <div className="modal-body">
-        {coworkers.map((c) => (
-          <div key={c.id} className="card" style={{ display: 'flex', gap: 10 }}>
-            <CoworkerAvatar variant={c.avatarVariant} size={38} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                <strong style={{ fontSize: '0.9rem' }}>{c.name}</strong>
-                <span className="tag tag-muted">
-                  {GAME_CONFIG.appetiteLabels[c.appetite]}
-                </span>
-                {c.revealed && (
-                  <span className="tag tag-green">{c.archetypeLabel}</span>
-                )}
-              </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)', marginTop: 3 }}>
-                {c.publicClue}
-              </div>
-              {c.revealed ? (
-                <div style={{ marginTop: 5, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--basil)' }}>
-                    {c.hiddenClue}
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                    {c.likes.map((t) => (
-                      <span key={t} className="tag tag-amber">
-                        喜歡：{GAME_CONFIG.tagLabels[t]}
-                      </span>
-                    ))}
-                    {c.restrictions.map((t) => (
-                      <span key={t} className="tag tag-red">
-                        不可吃：{GAME_CONFIG.tagLabels[t]}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div style={{ fontSize: '0.76rem', color: 'var(--ink-tertiary)', marginTop: 4 }}>
-                  ？詳細需求尚未確認
-                </div>
-              )}
-            </div>
+        <div className="card" style={{ background: 'var(--surface-warm)' }}>
+          <div style={{ fontSize: '0.74rem', color: 'var(--ink-tertiary)', fontWeight: 700, marginBottom: 4 }}>
+            客人一開始的備註
           </div>
-        ))}
+          <p style={{ margin: 0, fontSize: '0.86rem', fontWeight: 600 }}>{customerNote}</p>
+        </div>
+
+        {askedTopics.length === 0 ? (
+          <div className="card" style={{ textAlign: 'center', color: 'var(--ink-secondary)', padding: '20px 14px' }}>
+            <p style={{ margin: 0, fontSize: '0.85rem' }}>
+              還沒回電問過窗口，目前只知道總人數跟預算。
+            </p>
+          </div>
+        ) : (
+          askedTopics.map((topic) => {
+            const summary = buildBossTopicSummary(topic, coworkers);
+            return (
+              <div key={topic} className="card">
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, marginBottom: 4 }}>
+                  已確認：{summary.title}
+                </div>
+                <p style={{ margin: '0 0 8px', fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
+                  {summary.answer}
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                  {summary.highlights.map((h) => (
+                    <span
+                      key={h}
+                      className={`tag ${topic === 'restrictions' && h !== '無特殊飲食禁忌' ? 'tag-red' : 'tag-green'}`}
+                    >
+                      {h}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
       <div className="modal-footer">
         <button type="button" className="btn-secondary" onClick={onClose}>
-          回到點餐
+          回到攤位
         </button>
       </div>
     </div>
   </div>
 );
 
-/* ---------------- 2. Phone Call Modal ---------------- */
+/* ---------------- 2. Boss Callback Modal (Ask Contact Person) ---------------- */
 interface CallModalProps {
-  coworkers: Coworker[];
   callsRemaining: number;
-  onAskRestrictions: () => void;
-  onAskCoworker: (coworkerId: string) => void;
+  askedTopics: BossTopic[];
+  onAskTopic: (topic: BossTopic) => void;
   onClose: () => void;
 }
 
+const CALL_TOPICS: { id: BossTopic; title: string; subtitle: string }[] = [
+  {
+    id: 'restrictions',
+    title: '「請問有人吃素、過敏或不吃辣嗎？」',
+    subtitle: '確認這單有沒有素食者、海鮮過敏或不吃辣的人數',
+  },
+  {
+    id: 'appetite_sharing',
+    title: '「大家食量偏大還是偏小？有人會晚到嗎？」',
+    subtitle: '了解大食量、小鳥胃，以及是否需要留獨立一人份',
+  },
+  {
+    id: 'tastes',
+    title: '「口味上大家都偏吃肉、基本款還是想配甜的？」',
+    subtitle: '掌握肉食派、甜食控、嘗鮮派與預算控的大致比例',
+  },
+];
+
 export const CallModal: React.FC<CallModalProps> = ({
-  coworkers,
   callsRemaining,
-  onAskRestrictions,
-  onAskCoworker,
+  askedTopics,
+  onAskTopic,
   onClose,
-}) => {
-  const unrevealed = coworkers.filter((c) => !c.revealed);
-
-  return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="回電確認">
-      <div className="modal-sheet">
-        <div className="modal-header">
-          <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>
-            回電跟窗口確認（剩 {callsRemaining} 次）
-          </h2>
-          <button type="button" className="nav-btn" onClick={onClose} aria-label="關閉">
-            關閉
-          </button>
+}) => (
+  <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="回電問窗口">
+    <div className="modal-sheet">
+      <div className="modal-header">
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>
+          回電問訂餐窗口（剩 {callsRemaining} 次）
+        </h2>
+        <button type="button" className="nav-btn" onClick={onClose} aria-label="關閉">
+          關閉
+        </button>
+      </div>
+      <div className="modal-body">
+        <div className="alert-strip is-warn">
+          <span>每次打電話會多花 {GAME_CONFIG.callTimeCostMinutes} 分鐘出餐時間。</span>
         </div>
-        <div className="modal-body">
-          <div className="alert-strip is-warn">
-            <span>每次打電話會花掉 {GAME_CONFIG.callTimeCostMinutes} 分鐘出餐時間。</span>
-          </div>
 
-          <button
-            type="button"
-            className="btn-primary"
-            style={{ flexDirection: 'column', alignItems: 'flex-start', padding: '12px 14px', height: 'auto', gap: 2 }}
-            onClick={onAskRestrictions}
-          >
-            <span>問全體：「有沒有人吃素、過敏或不吃辣？」</span>
-            <span style={{ fontSize: '0.76rem', opacity: 0.8, fontWeight: 500 }}>
-              一次問出所有有飲食禁忌的人
-            </span>
-          </button>
-
-          <hr className="divider" />
-
-          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
-            或單獨問某一位的口味：
-          </div>
-
-          {unrevealed.length === 0 ? (
-            <p style={{ fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
-              所有人的需求都已經確認過了。
-            </p>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {unrevealed.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  className="card"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    textAlign: 'left',
-                    width: '100%',
-                  }}
-                  onClick={() => onAskCoworker(c.id)}
-                >
-                  <CoworkerAvatar variant={c.avatarVariant} size={34} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem' }}>{c.name}</div>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--ink-secondary)' }}>
-                      {c.publicClue}
-                    </div>
-                  </div>
-                  <span className="tag tag-muted">詢問</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="modal-footer">
-          <button type="button" className="btn-secondary" onClick={onClose}>
-            先不打了
-          </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {CALL_TOPICS.map((t) => {
+            const alreadyAsked = askedTopics.includes(t.id);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                disabled={alreadyAsked}
+                className="card"
+                style={{
+                  textAlign: 'left',
+                  width: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                  borderColor: alreadyAsked ? 'var(--border)' : 'var(--border-strong)',
+                }}
+                onClick={() => onAskTopic(t.id)}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>{t.title}</span>
+                  {alreadyAsked && <span className="tag tag-green">已問過</span>}
+                </div>
+                <span style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+                  {t.subtitle}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
+      <div className="modal-footer">
+        <button type="button" className="btn-secondary" onClick={onClose}>
+          先不打了
+        </button>
+      </div>
     </div>
-  );
-};
+  </div>
+);
 
 /* ---------------- 3. Random Event Modal ---------------- */
 interface EventModalProps {
@@ -247,8 +316,17 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onConfirm,
 }) => {
   const activeLines = orderLines.filter((l) => l.quantity > 0);
-  const { customerTotal, giftCost, budgetRemaining, mainCount, peopleCount, estimatedFryMinutes, overTime } =
-    preview.metrics;
+  const {
+    customerTotal,
+    giftCost,
+    budgetRemaining,
+    mainCount,
+    peopleCount,
+    totalServings,
+    estimatedFryMinutes,
+    overTime,
+    uniqueItemCount,
+  } = preview.metrics;
 
   const warnings: string[] = [];
   if (mainCount < peopleCount) {
@@ -262,11 +340,11 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="確認訂單">
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="確認出餐">
       <div className="modal-sheet">
         <div className="modal-header">
           <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>
-            確認出餐內容
+            出餐前最後確認
           </h2>
           <button type="button" className="nav-btn" onClick={onCancel} aria-label="關閉">
             關閉
@@ -283,10 +361,28 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             </div>
           )}
 
+          {/* Boss Basket Summary (no leaking individual coworker names) */}
+          <section className="card">
+            <div className="order-stats-row" style={{ padding: 0 }}>
+              <div className="stat-chip">
+                <span className="stat-label">主食 / 人數</span>
+                <span className="stat-value num">{mainCount} / {peopleCount}</span>
+              </div>
+              <div className="stat-chip">
+                <span className="stat-label">總份數</span>
+                <span className="stat-value num">{totalServings} 份</span>
+              </div>
+              <div className="stat-chip">
+                <span className="stat-label">品項種類</span>
+                <span className="stat-value num">{uniqueItemCount} 種</span>
+              </div>
+            </div>
+          </section>
+
           {/* Itemized Receipt */}
           <section className="card">
             <h3 style={{ margin: '0 0 8px', fontSize: '0.88rem', fontWeight: 800 }}>
-              點餐明細（{activeLines.length} 項）
+              這籃打包明細（{activeLines.length} 項）
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.84rem' }}>
               {activeLines.map((line, i) => {
@@ -326,48 +422,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               </div>
             )}
           </section>
-
-          {/* Brief Allocation Preview */}
-          <section className="card">
-            <h3 style={{ margin: '0 0 8px', fontSize: '0.88rem', fontWeight: 800 }}>
-              預估分配
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {preview.coworkerResults.map((r) => (
-                <div
-                  key={r.coworkerId}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    fontSize: '0.8rem',
-                    padding: '4px 0',
-                    borderBottom: '1px solid var(--border)',
-                  }}
-                >
-                  <span>
-                    <strong>{r.name}</strong>
-                    <span
-                      className={`tag ${r.hasMain ? 'tag-green' : 'tag-red'}`}
-                      style={{ marginLeft: 6 }}
-                    >
-                      {r.hasMain ? '有主食' : '缺主食'}
-                    </span>
-                  </span>
-                  <span className="num" style={{ color: 'var(--ink-secondary)' }}>
-                    飽足 {r.satietyReceived}/{r.satietyTargetMin}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
         </div>
         <div className="modal-footer">
           <button type="button" className="btn-secondary" onClick={onCancel}>
             再調整一下
           </button>
           <button type="button" className="btn-primary is-brand" onClick={onConfirm}>
-            確認出餐
+            起鍋打包出餐
           </button>
         </div>
       </div>
@@ -393,15 +454,15 @@ export const GuideModal: React.FC<GuideModalProps> = ({ onClose }) => (
       </div>
       <div className="modal-body" style={{ fontSize: '0.85rem' }}>
         <div className="card">
-          <strong>接單與回電</strong>
+          <strong>老闆接單與回電</strong>
           <p style={{ margin: '4px 0 0', color: 'var(--ink-secondary)' }}>
-            客人只給總預算跟人數，部分人的忌口或習慣不會一開始就講。每局可回電確認 2 次，每次會多花 {GAME_CONFIG.callTimeCostMinutes} 分鐘出餐時間。
+            你扮演鹹酥雞攤老闆，客人只給預算跟人數，不會告訴你每個同事的喜好。每局可以回電問窗口 2 個問題（忌口／食量／口味），每次多花 {GAME_CONFIG.callTimeCostMinutes} 分鐘。
           </p>
         </div>
         <div className="card">
-          <strong>庫存與招待</strong>
+          <strong>備料庫存與老闆招待</strong>
           <p style={{ margin: '4px 0 0', color: 'var(--ink-secondary)' }}>
-            現場品項有庫存上限；部分蔬菜與豆類可以由老闆招待，不計入客人預算，但招待太多會吃掉成本分數。
+            攤位備料有上限；下方「老闆招待區」可以免費加菜給客人，不計入對方預算，但招待太多會吃掉你的成本分。
           </p>
         </div>
         <div className="card">
