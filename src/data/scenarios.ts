@@ -33,12 +33,12 @@ export const FIXED_SCENARIOS: Scenario[] = [
     seed: 'FIXED-LEVEL-1',
   },
 
-  // Level 2: 有人不吃辣
+  // Level 2: 加班部門小聚（不劇透忌口）
   {
     id: 'level-2',
     levelNumber: 2,
-    title: '有人不吃辣',
-    subtitle: '8 人・開始出現隱藏忌口',
+    title: '加班部門小聚',
+    subtitle: '8 人・第一次接陌生部門單',
     contactName: '行政窗口小陳',
     role: 'boss',
     people: 8,
@@ -61,18 +61,18 @@ export const FIXED_SCENARIOS: Scenario[] = [
     seed: 'FIXED-LEVEL-2',
   },
 
-  // Level 3: 肉食派與素食者同桌
+  // Level 3: 跨部門下午茶（不劇透葷素衝突）
   {
     id: 'level-3',
     levelNumber: 3,
-    title: '肉食派與素食者同桌',
-    subtitle: '10 人・葷素與食量落差大',
+    title: '跨部門下午茶',
+    subtitle: '10 人・口味落差比想像中大',
     contactName: '福委主委阿林',
     role: 'boss',
     people: 10,
     budget: 1650,
     askLimit: 2,
-    timeLimitMinutes: 32,
+    timeLimitMinutes: 38,
     customerNote:
       '「我們 10 個人要聚餐，預算 1650，裡面每個人吃的習慣差蠻多的，再麻煩老闆安排一下。」',
     coworkers: [
@@ -91,18 +91,18 @@ export const FIXED_SCENARIOS: Scenario[] = [
     seed: 'FIXED-LEVEL-3',
   },
 
-  // Level 4: 庫存不夠了
+  // Level 4: 雨夜備料吃緊
   {
     id: 'level-4',
     levelNumber: 4,
-    title: '庫存不夠了',
+    title: '雨夜備料吃緊',
     subtitle: '10 人・熱門主食快賣完，考驗替代',
     contactName: '老客人小吳',
     role: 'boss',
     people: 10,
     budget: 1600,
     askLimit: 2,
-    timeLimitMinutes: 26,
+    timeLimitMinutes: 36,
     customerNote:
       '「老闆我們 10 人預算 1600，大家平常都吃鹹酥雞跟雞排，今天現場還有貨吧？」',
     coworkers: [
@@ -139,7 +139,7 @@ export const FIXED_SCENARIOS: Scenario[] = [
     people: 12,
     budget: 1480,
     askLimit: 2,
-    timeLimitMinutes: 28,
+    timeLimitMinutes: 38,
     customerNote:
       '「老闆不好意思，部門經費臨時砍半，12 個人只有 1480，看怎麼配比較剛好。」',
     coworkers: [

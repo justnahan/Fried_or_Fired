@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { GAME_CONFIG } from '../data/config';
 import { MENU_BY_ID } from '../data/menu';
 import type { OrderLine, Scenario, ScoreBreakdown } from '../types/game';
@@ -28,6 +28,23 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
 }) => {
   const isRandom = scenario.levelNumber === 0;
   const activeLines = orderLines.filter((l) => l.quantity > 0);
+  const [showAllReactions, setShowAllReactions] = useState(
+    result.coworkerResults.length <= 6
+  );
+
+  // When collapsed on large orders, show lowest 2 + highest 2 representatives
+  const displayedReactions = (() => {
+    if (showAllReactions || result.coworkerResults.length <= 6) {
+      return result.coworkerResults;
+    }
+    const sorted = [...result.coworkerResults].sort(
+      (a, b) => a.satisfaction - b.satisfaction
+    );
+    const picked = new Map<string, (typeof sorted)[0]>();
+    for (const r of sorted.slice(0, 2)) picked.set(r.coworkerId, r);
+    for (const r of sorted.slice(-2)) picked.set(r.coworkerId, r);
+    return Array.from(picked.values());
+  })();
 
   const remainPct = Math.round(result.metrics.budgetRemainingRatio * 100);
 
@@ -178,11 +195,23 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
         {/* Right on desktop: Office Reactions + Receipt */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <section>
-            <h2 style={{ margin: '0 0 8px', fontSize: '0.92rem', fontWeight: 800 }}>
-              這單送到辦公室後的大家反應
-            </h2>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8 }}>
+              <h2 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800 }}>
+                這單送到辦公室後的大家反應（{result.coworkerResults.length} {scenario.isGrouped ? '組' : '人'}）
+              </h2>
+              {result.coworkerResults.length > 6 && (
+                <button
+                  type="button"
+                  className="nav-btn"
+                  style={{ minHeight: 34, fontSize: '0.74rem' }}
+                  onClick={() => setShowAllReactions((v) => !v)}
+                >
+                  {showAllReactions ? '只看代表' : '展開全部'}
+                </button>
+              )}
+            </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {result.coworkerResults.map((c, idx) => {
+              {displayedReactions.map((c, idx) => {
                 const orig = scenario.coworkers.find((x) => x.id === c.coworkerId);
                 const tagClass = c.restrictionViolated
                   ? 'tag-red'
@@ -281,7 +310,7 @@ export const ResultScreen: React.FC<ResultScreenProps> = ({
         </div>
       </main>
 
-      <footer className="checkout-footer">
+      <footer className="checkout-footer is-static-footer">
         {hasNextLevel && !isRandom ? (
           <button type="button" className="btn-primary is-brand" onClick={onNextLevel}>
             下一關

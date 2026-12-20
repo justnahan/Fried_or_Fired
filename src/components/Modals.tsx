@@ -387,9 +387,9 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             </div>
           )}
 
-          {/* Boss Basket Summary (no leaking individual coworker names) */}
+          {/* Boss Basket Summary + Estimated Allocation Preview */}
           <section className="card">
-            <div className="order-stats-row" style={{ padding: 0 }}>
+            <div className="order-stats-row" style={{ padding: 0, marginBottom: 10 }}>
               <div className="stat-chip">
                 <span className="stat-label">主食 / 人數</span>
                 <span className="stat-value num">{mainCount} / {peopleCount}</span>
@@ -402,6 +402,82 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
                 <span className="stat-label">品項種類</span>
                 <span className="stat-value num">{uniqueItemCount} 種</span>
               </div>
+            </div>
+
+            <div style={{ fontSize: '0.82rem', fontWeight: 800, marginBottom: 6 }}>
+              預估分食狀況（出餐前試算）
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginBottom: 8 }}>
+              {(() => {
+                const okCount = preview.coworkerResults
+                  .filter(
+                    (r) =>
+                      r.satietyReceived >= r.satietyTargetMin &&
+                      r.satietyReceived <= r.satietyTargetMax * 1.15
+                  )
+                  .reduce((s, r) => s + r.groupSize, 0);
+                const hungryCount = preview.coworkerResults
+                  .filter((r) => r.satietyReceived < r.satietyTargetMin)
+                  .reduce((s, r) => s + r.groupSize, 0);
+                const overCount = preview.coworkerResults
+                  .filter((r) => r.satietyReceived > r.satietyTargetMax * 1.15)
+                  .reduce((s, r) => s + r.groupSize, 0);
+                return (
+                  <>
+                    <span className="tag tag-green num">吃得剛好：{okCount} 人</span>
+                    {hungryCount > 0 && (
+                      <span className="tag tag-amber num">可能吃不飽：{hungryCount} 人</span>
+                    )}
+                    {overCount > 0 && (
+                      <span className="tag tag-red num">可能太撐浪費：{overCount} 人</span>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              {preview.coworkerResults.map((r, idx) => {
+                const status =
+                  r.satietyReceived < r.satietyTargetMin
+                    ? '偏餓'
+                    : r.satietyReceived > r.satietyTargetMax * 1.15
+                      ? '太撐'
+                      : '剛好';
+                const statusTag =
+                  status === '剛好'
+                    ? 'tag-green'
+                    : status === '偏餓'
+                      ? 'tag-amber'
+                      : 'tag-red';
+                const label = r.groupSize > 1 ? `第 ${idx + 1} 組（${r.groupSize}人）` : `第 ${idx + 1} 位客人`;
+                return (
+                  <div
+                    key={r.coworkerId}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      fontSize: '0.76rem',
+                      padding: '3px 0',
+                      borderBottom: '1px dashed var(--border)',
+                    }}
+                  >
+                    <span>
+                      <strong>{label}</strong>
+                      <span style={{ color: 'var(--ink-tertiary)', marginLeft: 5 }}>
+                        {r.hasMain ? '有主食' : '缺主食'}
+                      </span>
+                    </span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <span className="num" style={{ color: 'var(--ink-secondary)' }}>
+                        飽足 {r.satietyReceived}/{r.satietyTargetMin}–{r.satietyTargetMax}
+                      </span>
+                      <span className={`tag ${statusTag}`}>{status}</span>
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </section>
 

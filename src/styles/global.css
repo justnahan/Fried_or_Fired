@@ -1391,19 +1391,13 @@ button:disabled {
   height: 100%;
   object-fit: cover;
   display: block;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.steel-bin-img.is-loaded {
-  opacity: 1;
 }
 
 .steel-bin-controls {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
+  min-height: 44px;
   border-radius: 0 0 7px 7px;
   overflow: hidden;
   background: #2a231d;
@@ -1411,10 +1405,10 @@ button:disabled {
 
 .steel-bin-add-bar {
   width: 100%;
-  min-height: 36px;
+  min-height: 44px;
   background: #332a22;
   color: #ffe3a8;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -1429,16 +1423,16 @@ button:disabled {
 .steel-bin-stepper {
   width: 100%;
   display: grid;
-  grid-template-columns: 36px 1fr 36px;
+  grid-template-columns: 40px 1fr 40px;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   background: var(--brand);
   color: #fff;
 }
 
 .steel-bin-step-btn {
-  height: 36px;
-  font-size: 1.05rem;
+  height: 44px;
+  font-size: 1.15rem;
   font-weight: 900;
   color: #fff;
   display: inline-flex;
@@ -1457,9 +1451,15 @@ button:disabled {
   font-weight: 900;
 }
 
+/* Static non-overlapping footer for Result / Briefing screens */
+.checkout-footer.is-static-footer {
+  position: static;
+  margin-top: auto;
+}
+
 /* Bottom clearance so sticky footer never covers content */
 .has-sticky-footer {
-  padding-bottom: 24px;
+  padding-bottom: 32px;
 }
 
 .gpgp-counter {

@@ -583,17 +583,21 @@ export function evaluateOrder(input: EvaluationInput): ScoreBreakdown {
       violatedPeopleTotal += b.weight;
     }
 
-    // 7a. Satiety score (0-35)
+    // 7a. Satiety score (0-35): peak near targetIdeal, tapering gently toward min/max edges
     let satietyScore = 0;
     if (b.satietyReceived >= b.targetMin && b.satietyReceived <= b.targetMax) {
-      satietyScore = w.satiety;
+      const distFromIdeal = Math.abs(b.satietyReceived - b.targetIdeal);
+      const halfSpan = Math.max(1, (b.targetMax - b.targetMin) / 2);
+      const closeness = Math.max(0, 1 - distFromIdeal / halfSpan);
+      // ~31 at exact min/max edges, up to 35 near targetIdeal
+      satietyScore = w.satiety * (0.88 + 0.12 * closeness);
     } else if (b.satietyReceived < b.targetMin) {
-      satietyScore = w.satiety * Math.max(0, b.satietyReceived / b.targetMin);
+      satietyScore = w.satiety * 0.88 * Math.max(0, b.satietyReceived / b.targetMin);
     } else {
       // Overeating penalty, harsher for small appetite
       const overRatio = (b.satietyReceived - b.targetMax) / b.targetMax;
-      const penaltyFactor = c.appetite === 'small' ? 1.5 : 0.85;
-      satietyScore = w.satiety * Math.max(0.2, 1 - overRatio * penaltyFactor);
+      const penaltyFactor = c.appetite === 'small' ? 1.5 : 0.9;
+      satietyScore = w.satiety * Math.max(0.2, 0.88 - overRatio * penaltyFactor);
     }
 
     // 7b. Main dish score (0-20)
@@ -603,19 +607,28 @@ export function evaluateOrder(input: EvaluationInput): ScoreBreakdown {
       mainScore = Math.min(mainScore, w.mainDish * 0.6);
     }
 
-    // 7c. Liked item score (0-20)
+    // 7c. Liked item score (0-20): for groups (weight > 1), scale by liked portions per person
     const effectiveLikes = effective.reduceDrinkNeed
       ? c.likes.filter((t) => t !== 'drink')
       : c.likes;
-    const likedHit = assignedList.some((entry) => {
-      if (entry.violatesRestriction) return false;
+    const likedPortions = assignedList.reduce((sum, entry) => {
+      if (entry.violatesRestriction) return sum;
       const item = MENU_BY_ID[entry.itemId];
-      return item && effectiveLikes.some((t) => item.tags.includes(t));
-    });
-    let likedScore = likedHit ? w.liked : b.satietyReceived > 0 ? w.liked * 0.35 : 0;
+      return item && effectiveLikes.some((t) => item.tags.includes(t))
+        ? sum + entry.portions
+        : sum;
+    }, 0);
+    const likedHit = likedPortions > 0;
+    const neededLiked = Math.max(1, Math.ceil(b.weight * 0.5));
+    let likedScore =
+      likedPortions > 0
+        ? w.liked * (0.55 + 0.45 * Math.min(1, likedPortions / neededLiked))
+        : b.satietyReceived > 0
+          ? w.liked * 0.3
+          : 0;
     if (c.archetype === 'explorer') {
       if (uniqueItemCount >= 5) likedScore = w.liked;
-      else if (uniqueItemCount >= 3) likedScore = w.liked * 0.75;
+      else if (uniqueItemCount >= 3) likedScore = w.liked * 0.72;
       else likedScore = w.liked * 0.3;
     }
 
